@@ -301,6 +301,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Initialize enterprise tenant and security
+  app.post('/api/initialize-security', async (req, res) => {
+    try {
+      const { seedSecurityDemoData } = await import('./warehouse-init');
+      const result = await seedSecurityDemoData();
+      res.json(result);
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to initialize security demo data' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

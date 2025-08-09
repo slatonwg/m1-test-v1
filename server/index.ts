@@ -3,10 +3,19 @@ import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { seedTreasuryData, runDataQualityChecks } from "./seed-data";
 import { warehouse } from "./database";
+import { applySecurity, addSecurityHealthCheck } from "./app";
 
 const app = express();
+
+// Apply enterprise security before other middleware
+applySecurity(app);
+
+// Add basic middleware after security
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
+
+// Add security health check
+addSecurityHealthCheck(app);
 
 app.use((req, res, next) => {
   const start = Date.now();

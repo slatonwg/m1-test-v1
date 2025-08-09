@@ -6,10 +6,38 @@ import { z } from "zod";
 // Re-export auth tables and schemas
 export * from './auth-schema';
 
+// Tenants table for multi-tenancy
+export const tenants = pgTable("tenants", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  domain: text("domain").notNull().unique(),
+  ssoEnabled: boolean("sso_enabled").default(false),
+  ssoProvider: text("sso_provider"), // 'workos', 'auth0', etc.
+  ssoConnectionId: text("sso_connection_id"),
+  scimEnabled: boolean("scim_enabled").default(false),
+  scimToken: text("scim_token"),
+  settings: jsonb("settings").default({}),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at"),
+});
+
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   username: text("username").notNull().unique(),
   password: text("password").notNull(),
+  email: text("email").unique(),
+  firstName: text("first_name"),
+  lastName: text("last_name"),
+  tenantId: varchar("tenant_id").references(() => tenants.id),
+  role: text("role").notNull().default("Viewer"),
+  department: text("department"),
+  isActive: boolean("is_active").default(true),
+  lastLogin: timestamp("last_login"),
+  ssoProviderId: text("sso_provider_id"),
+  ssoUserId: text("sso_user_id"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at"),
 });
 
 export const cashPositions = pgTable("cash_positions", {

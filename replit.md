@@ -59,6 +59,18 @@ m1 is an AI-powered corporate finance OS designed for enterprise treasury teams.
 - **Enterprise API Layer**: 15+ endpoints for RBAC management, approval processing, and audit log access with proper authentication
 - **Demo Data Seeding**: Realistic enterprise scenarios with users, approval flows, and audit trails for testing
 
+**Enterprise Security & SSO**:
+- **Single Sign-On (SSO)**: WorkOS integration supporting SAML and OIDC protocols with enterprise identity providers
+- **SCIM 2.0 Provisioning**: Complete user lifecycle management with automated provisioning, updates, and deactivation
+- **Tenant Isolation**: Multi-tenant architecture with database-level isolation and tenant-aware middleware
+- **Rate Limiting**: Configurable rate limits per endpoint type (auth: 5/15min, API: 1000/15min, sensitive: 10/1min)
+- **Security Headers**: Helmet.js integration with CSP, HSTS, and comprehensive security headers
+- **JWT Token Management**: Secure token generation, validation, and refresh with proper expiration handling
+- **OpenTelemetry Tracing**: Distributed tracing across all authentication and business operations with performance monitoring
+- **Structured Logging**: Winston-based logging with request correlation, security events, and audit trails
+- **Request Context**: CLS-based request tracking with tenant isolation and user attribution
+- **Enterprise Security Dashboard**: Real-time monitoring of SSO status, SCIM operations, and security metrics
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
