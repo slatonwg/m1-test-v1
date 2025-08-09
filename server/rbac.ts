@@ -1,4 +1,4 @@
-import { Enforcer, newEnforcer, StringAdapter } from 'casbin';
+import { Enforcer, newEnforcer, StringAdapter, newModel } from 'casbin';
 import { db } from './db';
 import { rbacPolicies, users, type UserRoleType, type PermissionType } from '@shared/schema';
 import { eq } from 'drizzle-orm';
@@ -50,9 +50,13 @@ class RBACService {
 
   async initialize() {
     try {
-      // Create enforcer with string model and adapter
+      // Create model from string configuration
+      const model = newModel();
+      model.loadModelFromText(RBAC_MODEL);
+      
+      // Create enforcer with model and adapter
       const adapter = new StringAdapter('');
-      this.enforcer = await newEnforcer(RBAC_MODEL, adapter);
+      this.enforcer = await newEnforcer(model, adapter);
       
       // Load policies from database
       await this.loadPoliciesFromDB();
@@ -63,8 +67,10 @@ class RBACService {
       console.error('❌ Failed to initialize RBAC:', error);
       // Initialize without database policies for now
       try {
+        const model = newModel();
+        model.loadModelFromText(RBAC_MODEL);
         const adapter = new StringAdapter('');
-        this.enforcer = await newEnforcer(RBAC_MODEL, adapter);
+        this.enforcer = await newEnforcer(model, adapter);
         await this.initializeDefaultPolicies();
         console.log('✅ RBAC service initialized with default policies');
         return this.enforcer;
