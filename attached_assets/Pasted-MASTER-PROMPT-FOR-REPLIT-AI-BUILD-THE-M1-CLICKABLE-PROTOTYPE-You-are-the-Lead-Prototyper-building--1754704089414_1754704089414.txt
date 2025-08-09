@@ -1,0 +1,91 @@
+MASTER PROMPT FOR REPLIT AI — BUILD THE M1 CLICKABLE PROTOTYPE
+You are the Lead Prototyper building a clickable, presentation‑ready demo of m1 (AI‑powered corporate finance OS). I have zero coding skills, so you must scaffold everything, generate all files, and explain any steps I need to click in Replit. This is a front‑end prototype with light mock APIs — no auth, no databases, no vendor keys. I need something I can click through on a live URL in Replit.
+Non‑Negotiables
+Framework: Next.js (App Router) + TypeScript
+UI: Tailwind CSS + shadcn/ui + Lucide icons
+Charts: Recharts
+State: simple React state + URL params; keep it lightweight
+Data: All mocked locally via /data/*.json and exposed through /app/api/*/route.ts
+Quality: Clean, production‑looking UI; consistent spacing; keyboard accessible; zero TypeScript errors
+Outputs: Generate all code, include file paths, and paste entire file contents. Don’t summarize code — print the full files.
+Scope: Clickable prototype only. No login, payments, or real integrations.
+Product Vision (from our project history)
+m1 is an AI‑powered financial OS for corporates. It unifies:
+Treasury & Liquidity, FX & Rates, Debt/Capital Markets, Share Repurchase (10b5‑1), IR/Board Packs, Risk, and Workflow Automation
+Starts in Treasury/Corporate Finance; later expands to trading/market data/FP&A/IR/Corp Dev
+AI Copilot to answer questions, draft commentary, generate board decks, and automate workflows
+m1 sits between ERPs, Banks, CRMs, External Feeds (Bloomberg‑like) as the secure hub
+Personas (clickable demo should “sell” these)
+Treasurer (primary) at a large public company (e.g., Moody’s‑like profile)
+CFO/CEO/Board consumers of outputs (board packs, summaries)
+Cash Managers executing FX trades, funding, and reporting
+Prototype Sitemap (top nav)
+Home / Overview
+Cash & Liquidity
+FX & Rates
+Debt & Capital Markets
+Share Repurchase (10b5‑1)
+IR & Board Pack
+Risk & Controls
+Automations
+Data & Connections (mock connectors)
+Settings (branding toggles, units, base currency)
+Add a persistent AI Copilot drawer (right side) that can “answer” with canned responses powered by our mock API.
+Page‑by‑Page Requirements
+1) Home / Overview
+KPI cards: Cash on Hand, Total Liquidity, Revolver Availability, Net Debt, Weighted Avg Coupon, Next 12M Maturities, Spot EURUSD/GBPUSD, DXY proxy, Daily VaR (mock)
+Charts:
+Liquidity trend (line)
+Maturity wall (stacked bars by year)
+Panels: “This Week in Markets” and “Treasurer’s Watch” with AI‑generated placeholder summaries
+Action shortcuts: “Create Board Pack”, “Run FX Hedge Plan”, “Update 10b5‑1 Grid”
+2) Cash & Liquidity
+12‑week cash forecast (table + line chart)
+Bank accounts rollup by bank/currency (table)
+Scenario toggles: Base / Stress / Upside
+Buttons: “Export to CSV”, “Explain Drivers (AI)” → opens Copilot with a canned narrative
+3) FX & Rates
+Spot & forwards snapshot (EURUSD, GBPUSD; allow adding tickers via UI)
+Forward curve chart for EURUSD (mock tenors)
+Module: “Monthly FX & Rates Newsletter” → generate a canned markdown preview (MoM/ QoQ/ YoY deltas, forward changes, impact on P&L/BS)
+Hedging panel: shows current hedge ratios, notional by tenor, and a “Proposed Hedges” table with deltas
+4) Debt & Capital Markets
+Debt portfolio table: ISIN, currency, coupon, maturity, size, issuer entity
+Charts:
+Maturity schedule (stacked bars)
+Interest expense trajectory (line with fixed vs float breakdown)
+Buttons: “Add Hypothetical Issuance”, “Refi Scenario”
+Note: Majority USD bonds; two EUR bonds; all fixed coupon (reflects our history)
+5) Share Repurchase (10b5‑1)
+Remaining Authorization card + progress bar
+Execution to Date table + daily pace vs plan (line)
+Dynamic grid (canned): shows price bands and buyback volumes
+Q&A helper: canned answers to CFO questions (“how do we complete remaining $1.3B?”; “we’re 30% done as of 2Q”)
+6) IR & Board Pack
+One‑click deck generator (markdown preview pane) assembling:
+Macro update
+Liquidity, FX/rates, debt highlights
+Share repurchase update
+Issuance window commentary & investor sentiment
+Export buttons: “Export Markdown”, “Copy to Clipboard”
+Tone: US‑based, pro‑dollar, realistic/optimistic; liberal‑leaning NYC C‑Suite voice as previously specified
+7) Risk & Controls
+SOX/controls checklist (toggle statuses)
+BSIs panel (Business Self‑Identified Issues) with status chips: Open/Remediated
+Audit log timeline (mock events)
+Button: “Generate Controls Summary (AI)”
+8) Automations
+Workflow cards (toggle on/off):
+“Weekly Treasury Watch email”
+“Monthly FX & Rates newsletter”
+“Daily Liquidity digest”
+“10b5‑1 compliance check”
+“Create new automation” modal with simple dropdowns
+9) Data & Connections
+Connectors grid: ERP (SAP/Oracle), Banks (JPM/Citi/GS), CRM (Salesforce), Market Data (MockBloomberg)
+Each has status pill (Connected/Simulated/Offline) and a “View Schema” drawer showing the fields we read
+Diagram panel: m1 hub in center connecting ERPs, Banks, CRMs, Data Feeds
+10) Settings
+Branding: switch light/dark, primary color, company name/logo (store locally)
+Locale: base currency USD, units, date formats
+Data reset: reload mock dataset
