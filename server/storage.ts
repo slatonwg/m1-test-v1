@@ -8,6 +8,8 @@ import {
   type AutomationWorkflow, type InsertAutomationWorkflow,
   type DataConnection, type InsertDataConnection,
   type CashForecast, type InsertCashForecast,
+  type DailyCashFlow, type InsertDailyCashFlow,
+  type CashFlowLineItem, type InsertCashFlowLineItem,
   type User, type InsertUser 
 } from "@shared/schema";
 import { randomUUID } from "crypto";
@@ -25,6 +27,19 @@ export interface IStorage {
   getAllCashForecasts(): Promise<CashForecast[]>;
   getCashForecastsByScenario(scenario: string): Promise<CashForecast[]>;
   createCashForecast(forecast: InsertCashForecast): Promise<CashForecast>;
+
+  // Daily Cash Flow methods
+  getAllDailyCashFlows(): Promise<DailyCashFlow[]>;
+  getDailyCashFlowByDate(date: string): Promise<DailyCashFlow | null>;
+  createDailyCashFlow(dailyCashFlow: InsertDailyCashFlow): Promise<DailyCashFlow>;
+  getCashFlowLineItems(dailyCashFlowId: string): Promise<CashFlowLineItem[]>;
+  
+  // Daily Cash Flow & FCF Statement
+  getAllDailyCashFlows(): Promise<DailyCashFlow[]>;
+  getDailyCashFlowByDate(date: string): Promise<DailyCashFlow | undefined>;
+  createDailyCashFlow(cashFlow: InsertDailyCashFlow): Promise<DailyCashFlow>;
+  getCashFlowLineItems(dailyCashFlowId: string): Promise<CashFlowLineItem[]>;
+  createCashFlowLineItem(lineItem: InsertCashFlowLineItem): Promise<CashFlowLineItem>;
 
   // Debt & Capital Markets
   getAllDebtInstruments(): Promise<DebtInstrument[]>;
@@ -72,6 +87,8 @@ export class MemStorage implements IStorage {
   private automationWorkflows: Map<string, AutomationWorkflow>;
   private dataConnections: Map<string, DataConnection>;
   private cashForecasts: Map<string, CashForecast>;
+  private dailyCashFlows: Map<string, DailyCashFlow>;
+  private cashFlowLineItems: Map<string, CashFlowLineItem[]>;
 
   constructor() {
     this.users = new Map();
@@ -83,6 +100,8 @@ export class MemStorage implements IStorage {
     this.automationWorkflows = new Map();
     this.dataConnections = new Map();
     this.cashForecasts = new Map();
+    this.dailyCashFlows = new Map();
+    this.cashFlowLineItems = new Map();
     
     this.initializeMockData();
   }
@@ -223,6 +242,72 @@ export class MemStorage implements IStorage {
       const id = randomUUID();
       this.dataConnections.set(id, { ...data, id });
     });
+
+    // Initialize daily cash flow data (last 7 days)
+    const today = new Date();
+    for (let i = 6; i >= 0; i--) {
+      const date = new Date(today);
+      date.setDate(date.getDate() - i);
+      
+      const baseOpeningBalance = 2400000000 + (Math.random() - 0.5) * 200000000;
+      const operatingInflows = 45000000 + Math.random() * 30000000;
+      const operatingOutflows = 42000000 + Math.random() * 25000000;
+      const investingInflows = Math.random() < 0.3 ? Math.random() * 15000000 : 0;
+      const investingOutflows = Math.random() < 0.2 ? Math.random() * 20000000 : 0;
+      const financingInflows = Math.random() < 0.1 ? Math.random() * 100000000 : 0;
+      const financingOutflows = Math.random() < 0.15 ? Math.random() * 50000000 : 0;
+      
+      const netCashFlow = operatingInflows - operatingOutflows + investingInflows - investingOutflows + financingInflows - financingOutflows;
+      const endingBalance = baseOpeningBalance + netCashFlow;
+
+      const dailyFlowId = randomUUID();
+      const dailyCashFlow: DailyCashFlow = {
+        id: dailyFlowId,
+        date,
+        openingBalance: baseOpeningBalance.toString(),
+        operatingInflows: operatingInflows.toString(),
+        operatingOutflows: operatingOutflows.toString(),
+        investingInflows: investingInflows.toString(),
+        investingOutflows: investingOutflows.toString(),
+        financingInflows: financingInflows.toString(),
+        financingOutflows: financingOutflows.toString(),
+        endingBalance: endingBalance.toString(),
+        currency: 'USD'
+      };
+      
+      this.dailyCashFlows.set(dailyFlowId, dailyCashFlow);
+
+      // Add realistic line items for each category
+      const lineItems: CashFlowLineItem[] = [
+        // Operating Inflows
+        { id: randomUUID(), dailyCashFlowId: dailyFlowId, lineItem: 'Customer Collections', category: 'operating', flowType: 'inflow', amount: (operatingInflows * 0.6).toString(), description: 'Trade receivables collection', counterparty: 'Various Customers', reference: `COLL-${date.getTime()}` },
+        { id: randomUUID(), dailyCashFlowId: dailyFlowId, lineItem: 'Interest Income', category: 'operating', flowType: 'inflow', amount: (operatingInflows * 0.1).toString(), description: 'Interest on cash investments', counterparty: 'JPMorgan Money Market', reference: `INT-${date.getTime()}` },
+        { id: randomUUID(), dailyCashFlowId: dailyFlowId, lineItem: 'Other Operating Receipts', category: 'operating', flowType: 'inflow', amount: (operatingInflows * 0.3).toString(), description: 'Miscellaneous operating receipts', counterparty: 'Various', reference: `MISC-${date.getTime()}` },
+        
+        // Operating Outflows
+        { id: randomUUID(), dailyCashFlowId: dailyFlowId, lineItem: 'Supplier Payments', category: 'operating', flowType: 'outflow', amount: (operatingOutflows * 0.45).toString(), description: 'Trade payables settlement', counterparty: 'Various Suppliers', reference: `SUPP-${date.getTime()}` },
+        { id: randomUUID(), dailyCashFlowId: dailyFlowId, lineItem: 'Payroll & Benefits', category: 'operating', flowType: 'outflow', amount: (operatingOutflows * 0.35).toString(), description: 'Employee compensation', counterparty: 'ADP Payroll', reference: `PAY-${date.getTime()}` },
+        { id: randomUUID(), dailyCashFlowId: dailyFlowId, lineItem: 'Interest Expense', category: 'operating', flowType: 'outflow', amount: (operatingOutflows * 0.2).toString(), description: 'Debt service payments', counterparty: 'Various Lenders', reference: `DEBT-${date.getTime()}` }
+      ];
+
+      // Add investing flows if they exist
+      if (investingInflows > 0) {
+        lineItems.push({ id: randomUUID(), dailyCashFlowId: dailyFlowId, lineItem: 'Asset Disposals', category: 'investing', flowType: 'inflow', amount: investingInflows.toString(), description: 'Proceeds from asset sales', counterparty: 'Various', reference: `DISP-${date.getTime()}` });
+      }
+      if (investingOutflows > 0) {
+        lineItems.push({ id: randomUUID(), dailyCashFlowId: dailyFlowId, lineItem: 'Capital Expenditures', category: 'investing', flowType: 'outflow', amount: investingOutflows.toString(), description: 'Equipment and infrastructure investments', counterparty: 'Various Vendors', reference: `CAPEX-${date.getTime()}` });
+      }
+
+      // Add financing flows if they exist
+      if (financingInflows > 0) {
+        lineItems.push({ id: randomUUID(), dailyCashFlowId: dailyFlowId, lineItem: 'Debt Issuance', category: 'financing', flowType: 'inflow', amount: financingInflows.toString(), description: 'New debt proceeds', counterparty: 'Various Lenders', reference: `ISSUE-${date.getTime()}` });
+      }
+      if (financingOutflows > 0) {
+        lineItems.push({ id: randomUUID(), dailyCashFlowId: dailyFlowId, lineItem: 'Share Repurchases', category: 'financing', flowType: 'outflow', amount: financingOutflows.toString(), description: '10b5-1 program execution', counterparty: 'Market Makers', reference: `REPO-${date.getTime()}` });
+      }
+
+      this.cashFlowLineItems.set(dailyFlowId, lineItems);
+    }
   }
 
   // User methods
@@ -275,6 +360,32 @@ export class MemStorage implements IStorage {
     const cashForecast: CashForecast = { ...forecast, id };
     this.cashForecasts.set(id, cashForecast);
     return cashForecast;
+  }
+
+  // Daily cash flow methods
+  async getAllDailyCashFlows(): Promise<DailyCashFlow[]> {
+    return Array.from(this.dailyCashFlows.values()).sort((a, b) => 
+      new Date(b.date).getTime() - new Date(a.date).getTime()
+    );
+  }
+
+  async getDailyCashFlowByDate(date: string): Promise<DailyCashFlow | null> {
+    const targetDate = new Date(date).toDateString();
+    const flow = Array.from(this.dailyCashFlows.values()).find(
+      flow => new Date(flow.date).toDateString() === targetDate
+    );
+    return flow || null;
+  }
+
+  async createDailyCashFlow(dailyCashFlow: InsertDailyCashFlow): Promise<DailyCashFlow> {
+    const id = randomUUID();
+    const cashFlow: DailyCashFlow = { ...dailyCashFlow, id };
+    this.dailyCashFlows.set(id, cashFlow);
+    return cashFlow;
+  }
+
+  async getCashFlowLineItems(dailyCashFlowId: string): Promise<CashFlowLineItem[]> {
+    return this.cashFlowLineItems.get(dailyCashFlowId) || [];
   }
 
   // Debt instrument methods
@@ -399,6 +510,40 @@ export class MemStorage implements IStorage {
     const updated = { ...existing, ...connection };
     this.dataConnections.set(id, updated);
     return updated;
+  }
+
+  // Daily Cash Flow methods
+  async getAllDailyCashFlows(): Promise<DailyCashFlow[]> {
+    return Array.from(this.dailyCashFlows.values());
+  }
+
+  async getDailyCashFlowByDate(date: string): Promise<DailyCashFlow | undefined> {
+    const found = Array.from(this.dailyCashFlows.values()).find(dcf => 
+      dcf.date.toISOString().split('T')[0] === date
+    );
+    return found;
+  }
+
+  async createDailyCashFlow(cashFlow: InsertDailyCashFlow): Promise<DailyCashFlow> {
+    const id = randomUUID();
+    const newCashFlow: DailyCashFlow = { ...cashFlow, id };
+    this.dailyCashFlows.set(id, newCashFlow);
+    return newCashFlow;
+  }
+
+  async getCashFlowLineItems(dailyCashFlowId: string): Promise<CashFlowLineItem[]> {
+    return this.cashFlowLineItems.get(dailyCashFlowId) || [];
+  }
+
+  async createCashFlowLineItem(lineItem: InsertCashFlowLineItem): Promise<CashFlowLineItem> {
+    const id = randomUUID();
+    const newLineItem: CashFlowLineItem = { ...lineItem, id };
+    
+    const existing = this.cashFlowLineItems.get(lineItem.dailyCashFlowId) || [];
+    existing.push(newLineItem);
+    this.cashFlowLineItems.set(lineItem.dailyCashFlowId, existing);
+    
+    return newLineItem;
   }
 }
 

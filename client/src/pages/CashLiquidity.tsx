@@ -2,9 +2,12 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Brain } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Brain, TrendingUp, TrendingDown, DollarSign, Calendar } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { apiRequest } from "@/lib/queryClient";
+import type { DailyCashFlow, CashFlowLineItem } from "@shared/schema";
 
 export default function CashLiquidity() {
   const queryClient = useQueryClient();
@@ -16,6 +19,10 @@ export default function CashLiquidity() {
   const { data: cashForecasts, isLoading: forecastsLoading } = useQuery({
     queryKey: ["/api/cash-forecasts"],
     queryParams: { scenario: "Base" }
+  });
+
+  const { data: dailyCashFlows, isLoading: dailyFlowsLoading } = useQuery({
+    queryKey: ["/api/daily-cash-flows"]
   });
 
   const explainDriversMutation = useMutation({
@@ -59,20 +66,172 @@ export default function CashLiquidity() {
     }
   };
 
+  // Format daily cash flows for the FCF statement
+  const formatCashFlowData = (flows: DailyCashFlow[]) => {
+    return flows?.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()) || [];
+  };
+
+  const calculateNetCashFlow = (flow: DailyCashFlow) => {
+    const operating = parseFloat(flow.operatingInflows) - parseFloat(flow.operatingOutflows);
+    const investing = parseFloat(flow.investingInflows) - parseFloat(flow.investingOutflows);
+    const financing = parseFloat(flow.financingInflows) - parseFloat(flow.financingOutflows);
+    return operating + investing + financing;
+  };
+
+  const sortedDailyCashFlows = formatCashFlowData(dailyCashFlows);
+
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Cash Forecast Chart */}
-        <div className="lg:col-span-2">
+      <Tabs defaultValue="cash-statement" className="w-full">
+        <TabsList className="grid w-full grid-cols-3">
+          <TabsTrigger value="cash-statement">Cash Flow Statement</TabsTrigger>
+          <TabsTrigger value="positions">Cash Positions</TabsTrigger>
+          <TabsTrigger value="forecasting">Forecasting</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="cash-statement" className="space-y-6">
+          {/* KPI Summary Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center space-x-2">
+                  <DollarSign className="h-4 w-4 text-green-600" />
+                  <div className="text-sm font-medium text-slate-600">Total Cash</div>
+                </div>
+                <div className="text-2xl font-bold">{formatCurrency(totalCash)}</div>
+                <div className="text-xs text-slate-500">Across all accounts</div>
+              </CardContent>
+            </Card>
+            
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center space-x-2">
+                  <TrendingUp className="h-4 w-4 text-blue-600" />
+                  <div className="text-sm font-medium text-slate-600">Today's Net Flow</div>
+                </div>
+                <div className="text-2xl font-bold text-green-600">
+                  {sortedDailyCashFlows[0] ? formatCurrency(calculateNetCashFlow(sortedDailyCashFlows[0])) : '$0'}
+                </div>
+                <div className="text-xs text-slate-500">Operating + Investing + Financing</div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center space-x-2">
+                  <Calendar className="h-4 w-4 text-purple-600" />
+                  <div className="text-sm font-medium text-slate-600">7-Day Average</div>
+                </div>
+                <div className="text-2xl font-bold">
+                  {sortedDailyCashFlows.length > 0 
+                    ? formatCurrency(sortedDailyCashFlows.reduce((sum, flow) => sum + calculateNetCashFlow(flow), 0) / sortedDailyCashFlows.length)
+                    : '$0'
+                  }
+                </div>
+                <div className="text-xs text-slate-500">Daily net cash flow</div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center space-x-2">
+                  <TrendingDown className="h-4 w-4 text-orange-600" />
+                  <div className="text-sm font-medium text-slate-600">Available Liquidity</div>
+                </div>
+                <div className="text-2xl font-bold">{formatCurrency(availableCapacity)}</div>
+                <div className="text-xs text-slate-500">After minimum cash target</div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Detailed Daily Cash Flow Statement */}
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle>12-Week Cash Forecast</CardTitle>
-              <div className="flex space-x-2">
-                <select className="text-sm border border-slate-300 rounded-md px-3 py-1">
-                  <option>Base Case</option>
-                  <option>Stress Case</option>
-                  <option>Upside Case</option>
-                </select>
+            <CardHeader>
+              <CardTitle>Daily Free Cash Flow Statement (Last 7 Days)</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {dailyFlowsLoading ? (
+                <div className="space-y-3">
+                  {Array.from({ length: 7 }).map((_, i) => (
+                    <div key={i} className="h-12 bg-slate-100 rounded animate-pulse" />
+                  ))}
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead className="w-32">Date</TableHead>
+                        <TableHead className="text-right">Opening Balance</TableHead>
+                        <TableHead className="text-right text-green-600">Operating Inflows</TableHead>
+                        <TableHead className="text-right text-red-600">Operating Outflows</TableHead>
+                        <TableHead className="text-right text-blue-600">Investing Net</TableHead>
+                        <TableHead className="text-right text-purple-600">Financing Net</TableHead>
+                        <TableHead className="text-right font-semibold">Net Cash Flow</TableHead>
+                        <TableHead className="text-right font-semibold">Ending Balance</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {sortedDailyCashFlows.map((flow) => {
+                        const netOperating = parseFloat(flow.operatingInflows) - parseFloat(flow.operatingOutflows);
+                        const netInvesting = parseFloat(flow.investingInflows) - parseFloat(flow.investingOutflows);
+                        const netFinancing = parseFloat(flow.financingInflows) - parseFloat(flow.financingOutflows);
+                        const totalNetFlow = netOperating + netInvesting + netFinancing;
+                        
+                        return (
+                          <TableRow key={flow.id} className="hover:bg-slate-50">
+                            <TableCell className="font-medium">
+                              {new Date(flow.date).toLocaleDateString('en-US', { 
+                                month: 'short', 
+                                day: 'numeric',
+                                weekday: 'short'
+                              })}
+                            </TableCell>
+                            <TableCell className="text-right font-mono">
+                              {formatCurrency(parseFloat(flow.openingBalance))}
+                            </TableCell>
+                            <TableCell className="text-right font-mono text-green-600">
+                              +{formatCurrency(parseFloat(flow.operatingInflows))}
+                            </TableCell>
+                            <TableCell className="text-right font-mono text-red-600">
+                              -{formatCurrency(parseFloat(flow.operatingOutflows))}
+                            </TableCell>
+                            <TableCell className={`text-right font-mono ${netInvesting >= 0 ? 'text-blue-600' : 'text-red-600'}`}>
+                              {netInvesting >= 0 ? '+' : ''}{formatCurrency(netInvesting)}
+                            </TableCell>
+                            <TableCell className={`text-right font-mono ${netFinancing >= 0 ? 'text-purple-600' : 'text-red-600'}`}>
+                              {netFinancing >= 0 ? '+' : ''}{formatCurrency(netFinancing)}
+                            </TableCell>
+                            <TableCell className={`text-right font-mono font-semibold ${totalNetFlow >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                              {totalNetFlow >= 0 ? '+' : ''}{formatCurrency(totalNetFlow)}
+                            </TableCell>
+                            <TableCell className="text-right font-mono font-semibold">
+                              {formatCurrency(parseFloat(flow.endingBalance))}
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="positions" className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Cash Forecast Chart */}
+            <div className="lg:col-span-2">
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between">
+                  <CardTitle>12-Week Cash Forecast</CardTitle>
+                  <div className="flex space-x-2">
+                    <select className="text-sm border border-slate-300 rounded-md px-3 py-1">
+                      <option>Base Case</option>
+                      <option>Stress Case</option>
+                      <option>Upside Case</option>
+                    </select>
                 <Button size="sm">Export CSV</Button>
               </div>
             </CardHeader>
@@ -157,54 +316,93 @@ export default function CashLiquidity() {
         </div>
       </div>
 
-      {/* Bank Accounts Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Bank Accounts by Institution</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-slate-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Bank</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Currency</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Balance</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Type</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-slate-200">
-                {positionsLoading ? (
-                  <tr>
-                    <td colSpan={5} className="px-6 py-4 text-center text-slate-500">Loading...</td>
-                  </tr>
-                ) : (
-                  cashPositions?.map((position: any) => (
-                    <tr key={position.id}>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900">
-                        {position.bank}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
-                        {position.currency}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-900">
-                        {formatCurrency(parseFloat(position.balance), 0)}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
-                        {position.accountType}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        {getStatusBadge(position.status)}
-                      </td>
+          {/* Bank Accounts Table */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Bank Accounts by Institution</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead className="bg-slate-50">
+                    <tr>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Bank</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Currency</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Balance</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Type</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </CardContent>
-      </Card>
+                  </thead>
+                  <tbody className="bg-white divide-y divide-slate-200">
+                    {positionsLoading ? (
+                      <tr>
+                        <td colSpan={5} className="px-6 py-4 text-center text-slate-500">Loading...</td>
+                      </tr>
+                    ) : (
+                      cashPositions?.map((position: any) => (
+                        <tr key={position.id}>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900">
+                            {position.bank}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                            {position.currency}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-900">
+                            {formatCurrency(parseFloat(position.balance), 0)}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                            {position.accountType}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            {getStatusBadge(position.status)}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="forecasting" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Cash Flow Forecasting & Scenario Analysis</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="h-[400px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={chartData}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="week" />
+                    <YAxis tickFormatter={(value) => `$${value}B`} />
+                    <Tooltip formatter={(value, name) => [
+                      name === 'projectedCash' ? `$${value}B` : `$${value}B`,
+                      name === 'projectedCash' ? 'Projected Cash' : 'Minimum Target'
+                    ]} />
+                    <Line 
+                      type="monotone" 
+                      dataKey="projectedCash" 
+                      stroke="hsl(var(--chart-2))" 
+                      strokeWidth={2}
+                      name="Projected Cash"
+                    />
+                    <Line 
+                      type="monotone" 
+                      dataKey="minimumTarget" 
+                      stroke="hsl(var(--destructive))" 
+                      strokeDasharray="5 5"
+                      name="Minimum Target"
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

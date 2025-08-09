@@ -8,7 +8,9 @@ import {
   insertShareRepurchaseSchema,
   insertMarketDataSchema,
   insertRiskControlSchema,
-  insertCashForecastSchema
+  insertCashForecastSchema,
+  insertDailyCashFlowSchema,
+  insertCashFlowLineItemSchema
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -42,6 +44,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(forecasts);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch cash forecasts" });
+    }
+  });
+
+  // Daily Cash Flow & FCF Statement endpoints
+  app.get("/api/daily-cash-flows", async (req, res) => {
+    try {
+      const dailyCashFlows = await storage.getAllDailyCashFlows();
+      res.json(dailyCashFlows);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch daily cash flows" });
+    }
+  });
+
+  app.get("/api/daily-cash-flows/:date", async (req, res) => {
+    try {
+      const date = req.params.date;
+      const dailyCashFlow = await storage.getDailyCashFlowByDate(date);
+      if (!dailyCashFlow) {
+        return res.status(404).json({ error: "Daily cash flow not found for date" });
+      }
+      res.json(dailyCashFlow);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch daily cash flow" });
+    }
+  });
+
+  app.get("/api/cash-flow-line-items/:dailyCashFlowId", async (req, res) => {
+    try {
+      const dailyCashFlowId = req.params.dailyCashFlowId;
+      const lineItems = await storage.getCashFlowLineItems(dailyCashFlowId);
+      res.json(lineItems);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch cash flow line items" });
+    }
+  });
+
+  app.post("/api/daily-cash-flows", async (req, res) => {
+    try {
+      const validatedData = insertDailyCashFlowSchema.parse(req.body);
+      const dailyCashFlow = await storage.createDailyCashFlow(validatedData);
+      res.status(201).json(dailyCashFlow);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid daily cash flow data" });
     }
   });
 

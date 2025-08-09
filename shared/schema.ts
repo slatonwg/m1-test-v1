@@ -100,6 +100,33 @@ export const cashForecasts = pgTable("cash_forecasts", {
   confidence: decimal("confidence", { precision: 3, scale: 2 }),
 });
 
+export const dailyCashFlow = pgTable("daily_cash_flow", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  date: timestamp("date").notNull(),
+  openingBalance: decimal("opening_balance", { precision: 15, scale: 2 }).notNull(),
+  operatingInflows: decimal("operating_inflows", { precision: 15, scale: 2 }).notNull().default('0'),
+  operatingOutflows: decimal("operating_outflows", { precision: 15, scale: 2 }).notNull().default('0'),
+  investingInflows: decimal("investing_inflows", { precision: 15, scale: 2 }).notNull().default('0'),
+  investingOutflows: decimal("investing_outflows", { precision: 15, scale: 2 }).notNull().default('0'),
+  financingInflows: decimal("financing_inflows", { precision: 15, scale: 2 }).notNull().default('0'),
+  financingOutflows: decimal("financing_outflows", { precision: 15, scale: 2 }).notNull().default('0'),
+  endingBalance: decimal("ending_balance", { precision: 15, scale: 2 }).notNull(),
+  currency: text("currency").notNull().default('USD'),
+  notes: text("notes"),
+});
+
+export const cashFlowLineItems = pgTable("cash_flow_line_items", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  dailyCashFlowId: varchar("daily_cash_flow_id").notNull(),
+  lineItem: text("line_item").notNull(),
+  category: text("category").notNull(), // 'operating', 'investing', 'financing'
+  flowType: text("flow_type").notNull(), // 'inflow', 'outflow'
+  amount: decimal("amount", { precision: 15, scale: 2 }).notNull(),
+  description: text("description"),
+  counterparty: text("counterparty"),
+  reference: text("reference"),
+});
+
 // Insert schemas
 export const insertCashPositionSchema = createInsertSchema(cashPositions).omit({
   id: true,
@@ -141,6 +168,14 @@ export const insertCashForecastSchema = createInsertSchema(cashForecasts).omit({
   id: true,
 });
 
+export const insertDailyCashFlowSchema = createInsertSchema(dailyCashFlow).omit({
+  id: true,
+});
+
+export const insertCashFlowLineItemSchema = createInsertSchema(cashFlowLineItems).omit({
+  id: true,
+});
+
 // Types
 export type CashPosition = typeof cashPositions.$inferSelect;
 export type InsertCashPosition = z.infer<typeof insertCashPositionSchema>;
@@ -168,6 +203,12 @@ export type InsertDataConnection = z.infer<typeof insertDataConnectionSchema>;
 
 export type CashForecast = typeof cashForecasts.$inferSelect;
 export type InsertCashForecast = z.infer<typeof insertCashForecastSchema>;
+
+export type DailyCashFlow = typeof dailyCashFlow.$inferSelect;
+export type InsertDailyCashFlow = z.infer<typeof insertDailyCashFlowSchema>;
+
+export type CashFlowLineItem = typeof cashFlowLineItems.$inferSelect;
+export type InsertCashFlowLineItem = z.infer<typeof insertCashFlowLineItemSchema>;
 
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
