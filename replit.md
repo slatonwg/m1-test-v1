@@ -6,16 +6,22 @@ m1 is an AI-powered corporate finance OS designed for enterprise treasury teams.
 
 ## Recent Changes (2025-08-09)
 
-**Comprehensive Data Model & Warehouse Implementation**:
-- **Enhanced Data Schema**: Complete Drizzle ORM schema with 12+ entities including Counterparties, Accounts, CashPositions, Forecasts, Trades, Bonds, Facilities, Policies, and BusinessCalendars
-- **Lineage Tracking**: All tables include comprehensive data governance fields (source_system, ingest_time, transform_version, policy_tag) for complete auditability
-- **DuckDB Warehouse**: Local data warehouse with proper database initialization, connection management, and performance optimization
-- **DBT-Style Transforms**: Staging (stg_cash_positions, stg_fx_exposures) and mart layers (cash_summary, fx_risk_summary, maturity_wall) with business logic
-- **Realistic Demo Data**: 13-week cash forecasts, FX exposures with forward curves, debt schedules with CUSIP/ISIN, covenant compliance tracking, and business calendars
-- **Treasury Utilities**: Currency conversions, day count conventions (ACT/360, 30/360), business day calendars (NYSE/TARGET2/London), financial calculations (PV, FV, DV01)
-- **Data Quality Framework**: Automated quality checks with balance reconciliation, data completeness validation, and covenant integrity monitoring
-- **Data Lineage UI**: Complete frontend component for monitoring data sources, transformations, quality metrics, and governance compliance
-- **API Integration**: Warehouse endpoints for cash summary, FX risk, maturity wall, covenant status, and lineage tracking with proper error handling
+**Production-Grade Treasury Data Warehouse & Lineage System**:
+- **Comprehensive Entity Model**: 13 fully-normalized entities with complete lineage tracking - Accounts, CashPositions, CashForecasts, FXRates, FXForwardPoints, Trades, Bonds, Counterparties, CreditFacilities, TreasuryPolicies, BusinessCalendars, InterestRateCurves, CovenantCompliance
+- **Advanced Lineage Tracking**: Every table includes source_system, ingest_time, transform_version, policy_tag for complete data governance and auditability across all treasury operations
+- **DuckDB Data Warehouse**: Production-grade local warehouse with schemas (raw, staging, marts), proper connection pooling, and BigInt JSON serialization for large financial amounts
+- **DBT-Style Analytics**: Complete staging transformations and business intelligence mart views (cash_summary, fx_risk_summary, maturity_wall) with real-time calculated metrics
+- **Realistic Financial Data Sets**: 
+  - 13-week rolling cash forecasts with realistic seasonal patterns across 4 entities x 3 scenarios (156 forecast records)
+  - Complete interest rate curves (USD-SOFR, EUR-EURIBOR, GBP-SONIA) across 8 tenors with current market rates
+  - FX forward points with bid/ask spreads and implied yields across 4 major currency pairs x 4 tenors
+  - Enhanced bond universe with authentic CUSIP/ISIN identifiers, ratings, and pricing for 8 corporate bonds
+  - Major bank counterparties with real LEI codes, SWIFT BICs, credit ratings, and exposure limits
+  - Credit facilities including revolvers, term loans, commercial paper with proper margin calculations
+- **Treasury Utility Library**: Complete financial math utilities including currency conversions, day count conventions (ACT/360, 30/360, ACT/ACT), business day calendars (NYSE, TARGET2, London), present value calculations, and forward rate calculations
+- **Business Calendar Integration**: Complete 2025 holiday calendars for NYSE, TARGET2, and London markets with proper business day adjustment logic
+- **Data Quality & Monitoring**: Real-time validation framework with balance reconciliation, completeness checks, and covenant compliance monitoring with automated reporting
+- **Comprehensive API Layer**: 13+ warehouse endpoints for lineage tracking, data quality monitoring, and business intelligence mart access with proper error handling
 
 ## User Preferences
 

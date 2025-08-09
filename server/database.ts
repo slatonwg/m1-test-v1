@@ -208,6 +208,127 @@ export async function initializeWarehouse() {
       );
     `);
 
+    await warehouse.execute(`
+      CREATE TABLE IF NOT EXISTS raw.counterparties (
+        id VARCHAR PRIMARY KEY,
+        name VARCHAR(200) NOT NULL,
+        lei VARCHAR(20), -- Legal Entity Identifier
+        swift_bic VARCHAR(11),
+        credit_rating VARCHAR(10) NOT NULL,
+        counterparty_type VARCHAR(50) NOT NULL, -- Bank, Corporation, Sovereign
+        country VARCHAR(3) NOT NULL,
+        sector VARCHAR(100),
+        is_active BOOLEAN DEFAULT true,
+        max_exposure_limit DECIMAL(18,2),
+        current_exposure DECIMAL(18,2) DEFAULT 0,
+        source_system VARCHAR(100) NOT NULL,
+        ingest_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        transform_version VARCHAR(20) DEFAULT 'v1.0.0',
+        policy_tag VARCHAR(50) DEFAULT 'counterparty_data',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+
+    await warehouse.execute(`
+      CREATE TABLE IF NOT EXISTS raw.credit_facilities (
+        id VARCHAR PRIMARY KEY,
+        facility_name VARCHAR(200) NOT NULL,
+        facility_type VARCHAR(50) NOT NULL, -- Revolver, Term Loan, Commercial Paper
+        committed_amount DECIMAL(18,2) NOT NULL,
+        outstanding_amount DECIMAL(18,2) DEFAULT 0,
+        available_amount DECIMAL(18,2) NOT NULL,
+        margin DECIMAL(8,4) NOT NULL, -- Spread over benchmark in bps
+        benchmark VARCHAR(20) NOT NULL, -- SOFR, LIBOR, Prime
+        maturity_date DATE NOT NULL,
+        currency VARCHAR(3) NOT NULL,
+        lead_bank VARCHAR(200) NOT NULL,
+        covenant_package VARCHAR(100),
+        facility_status VARCHAR(20) DEFAULT 'Active',
+        source_system VARCHAR(100) NOT NULL,
+        ingest_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        transform_version VARCHAR(20) DEFAULT 'v1.0.0',
+        policy_tag VARCHAR(50) DEFAULT 'facility_data',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+
+    await warehouse.execute(`
+      CREATE TABLE IF NOT EXISTS raw.treasury_policies (
+        id VARCHAR PRIMARY KEY,
+        policy_name VARCHAR(200) NOT NULL,
+        policy_type VARCHAR(50) NOT NULL, -- Investment, FX Hedging, Counterparty
+        policy_description TEXT,
+        approval_level VARCHAR(50) NOT NULL, -- Board, CFO, Treasurer
+        effective_date DATE NOT NULL,
+        review_date DATE,
+        policy_status VARCHAR(20) DEFAULT 'Active',
+        policy_document_url VARCHAR(500),
+        source_system VARCHAR(100) NOT NULL,
+        ingest_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        transform_version VARCHAR(20) DEFAULT 'v1.0.0',
+        policy_tag VARCHAR(50) DEFAULT 'governance_data',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+
+    await warehouse.execute(`
+      CREATE TABLE IF NOT EXISTS raw.business_calendars (
+        id VARCHAR PRIMARY KEY,
+        calendar_name VARCHAR(100) NOT NULL, -- NYSE, TARGET2, London, Tokyo
+        holiday_date DATE NOT NULL,
+        holiday_name VARCHAR(200) NOT NULL,
+        country VARCHAR(3),
+        market VARCHAR(50),
+        is_bank_holiday BOOLEAN DEFAULT true,
+        source_system VARCHAR(100) NOT NULL,
+        ingest_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        transform_version VARCHAR(20) DEFAULT 'v1.0.0',
+        policy_tag VARCHAR(50) DEFAULT 'market_data',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+
+    await warehouse.execute(`
+      CREATE TABLE IF NOT EXISTS raw.interest_rate_curves (
+        id VARCHAR PRIMARY KEY,
+        curve_name VARCHAR(100) NOT NULL, -- USD-SOFR, EUR-EURIBOR, GBP-SONIA
+        currency VARCHAR(3) NOT NULL,
+        tenor VARCHAR(10) NOT NULL, -- 1M, 3M, 6M, 1Y, 2Y, 5Y, 10Y, 30Y
+        rate DECIMAL(8,4) NOT NULL,
+        curve_date DATE NOT NULL,
+        curve_type VARCHAR(50) DEFAULT 'Spot', -- Spot, Forward
+        source_system VARCHAR(100) NOT NULL,
+        ingest_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        transform_version VARCHAR(20) DEFAULT 'v1.0.0',
+        policy_tag VARCHAR(50) DEFAULT 'market_data',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+
+    await warehouse.execute(`
+      CREATE TABLE IF NOT EXISTS raw.fx_forward_points (
+        id VARCHAR PRIMARY KEY,
+        currency_pair VARCHAR(7) NOT NULL,
+        tenor VARCHAR(10) NOT NULL,
+        bid_points DECIMAL(12,6) NOT NULL,
+        ask_points DECIMAL(12,6) NOT NULL,
+        mid_points DECIMAL(12,6) NOT NULL,
+        implied_yield DECIMAL(8,4),
+        rate_date DATE NOT NULL,
+        source_system VARCHAR(100) NOT NULL,
+        ingest_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        transform_version VARCHAR(20) DEFAULT 'v1.0.0',
+        policy_tag VARCHAR(50) DEFAULT 'market_data',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+
     // Create business intelligence mart tables
     await warehouse.execute(`
       CREATE OR REPLACE VIEW marts.cash_summary AS
