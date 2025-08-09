@@ -98,7 +98,7 @@
   }
   
   .nav-item.active {
-    @apply bg-primary bg-opacity-10 text-primary border-r-2 border-primary;
+    @apply bg-primary text-white border-r-2 border-primary;
   }
 
   .page-content {
