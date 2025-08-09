@@ -15,6 +15,8 @@ import RiskControls from "@/pages/RiskControls";
 import Automations from "@/pages/Automations";
 import DataConnections from "@/pages/DataConnections";
 import PolicyManager from "@/pages/PolicyManager";
+import WeeklyRecaps from "@/pages/WeeklyRecaps";
+import AIAgents from "@/pages/AIAgents";
 import Settings from "@/pages/Settings";
 
 function Router() {
@@ -31,6 +33,8 @@ function Router() {
         <Route path="/automations" component={Automations} />
         <Route path="/data" component={DataConnections} />
         <Route path="/policies" component={PolicyManager} />
+        <Route path="/recaps" component={WeeklyRecaps} />
+        <Route path="/ai" component={AIAgents} />
         <Route path="/settings" component={Settings} />
         <Route component={NotFound} />
       </Switch>

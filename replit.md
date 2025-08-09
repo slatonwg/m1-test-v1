@@ -37,6 +37,17 @@ m1 is an AI-powered corporate finance OS designed for enterprise treasury teams.
 - **Context-Aware Monitoring**: Compliance Sentinel detects different violation types based on page context (fx=hedge coverage, repurchase=ADTV limits, counterparty=exposure limits)
 - **Production-Ready Implementation**: Complete API endpoints, TypeScript types, error handling, and real-time monitoring with automatic refresh cycles for enterprise treasury operations
 
+**AI Agent Layer & Weekly Recap Generator**:
+- **Hedgehog Orchestrator**: AI-powered task analysis and recommendation engine with context-aware treasury insights, risk assessment, and approval workflow integration
+- **Market Scout**: Real-time market analysis covering rates, credit, FX, equity, and macro with key movers, themes, and outlook generation
+- **Compliance Sentinel AI**: Enhanced policy validation with dry-run capabilities, document references, and risk metrics calculation for treasury actions
+- **Dry Run Engine**: Scenario analysis for hedge proposals, repurchase plans, and policy modifications with compliance checking and outcome estimation
+- **Document Vault RAG**: Vector-based document search over policies, procedures, and agreements with relevance scoring and version tracking
+- **Weekly Recap Generator**: One-click IG & LevFin market reports with house style templates, custom themes, and multi-format export (Markdown/HTML/PDF/Email)
+- **Validated JSON Responses**: All AI agent outputs use Zod schema validation ensuring structured, auditable responses
+- **Citation System**: Complete document references with policy versions, sections, and relevant text excerpts for auditability
+- **AI Agent UI**: Interactive dashboard for testing all AI agents with real-time results display and export capabilities
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.

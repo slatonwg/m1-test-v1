@@ -166,6 +166,70 @@ app.use((req, res, next) => {
     }
   });
 
+  // Weekly Recap Generator endpoints
+  app.post('/api/recap/generate', async (req, res) => {
+    try {
+      const { RecapGenerationRequestSchema } = await import('../shared/recap-schema');
+      const { recapGenerator } = await import('./recap-generator');
+      
+      const request = RecapGenerationRequestSchema.parse(req.body);
+      const recap = await recapGenerator.generateWeeklyRecap(request);
+      
+      res.json(recap);
+    } catch (error) {
+      log(`❌ Failed to generate recap: ${(error as Error).message}`);
+      res.status(400).json({ error: (error as Error).message });
+    }
+  });
+
+  app.post('/api/recap/export', async (req, res) => {
+    try {
+      const { RecapExportRequestSchema } = await import('../shared/recap-schema');
+      const { recapGenerator } = await import('./recap-generator');
+      
+      const request = RecapExportRequestSchema.parse(req.body);
+      
+      // For demo, we'll generate a sample recap to export
+      const sampleRecap = await recapGenerator.generateWeeklyRecap({ 
+        reportType: 'IG' 
+      });
+      
+      let exportedContent: string;
+      let contentType: string;
+      let filename: string;
+      
+      switch (request.format) {
+        case 'markdown':
+          exportedContent = recapGenerator.exportToMarkdown(sampleRecap);
+          contentType = 'text/markdown';
+          filename = `${sampleRecap.reportType}_Weekly_Recap_${sampleRecap.weekEnding.replace(/[^a-zA-Z0-9]/g, '_')}.md`;
+          break;
+        case 'html':
+        case 'email':
+          exportedContent = recapGenerator.exportToHTML(sampleRecap);
+          contentType = 'text/html';
+          filename = `${sampleRecap.reportType}_Weekly_Recap_${sampleRecap.weekEnding.replace(/[^a-zA-Z0-9]/g, '_')}.html`;
+          break;
+        case 'pdf':
+          // In a real implementation, you would convert to PDF
+          exportedContent = recapGenerator.exportToMarkdown(sampleRecap);
+          contentType = 'application/pdf';
+          filename = `${sampleRecap.reportType}_Weekly_Recap_${sampleRecap.weekEnding.replace(/[^a-zA-Z0-9]/g, '_')}.pdf`;
+          break;
+        default:
+          throw new Error('Unsupported export format');
+      }
+      
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+      res.send(exportedContent);
+      
+    } catch (error) {
+      log(`❌ Failed to export recap: ${(error as Error).message}`);
+      res.status(400).json({ error: (error as Error).message });
+    }
+  });
+
   app.get('/api/policies/:id', async (req, res) => {
     try {
       const { policyEngine } = await import('./policy-engine');
@@ -212,6 +276,88 @@ app.use((req, res, next) => {
     } catch (error) {
       log(`❌ Failed to run page compliance check: ${(error as Error).message}`);
       res.status(500).json({ error: (error as Error).message });
+    }
+  });
+
+  // AI Agent Layer endpoints
+  
+  // Hedgehog Orchestrator
+  app.post('/api/ai/hedgehog', async (req, res) => {
+    try {
+      const { HedgehogRequestSchema } = await import('../shared/ai-agent-schema');
+      const { hedgehogOrchestrator } = await import('./ai-agents');
+      
+      const request = HedgehogRequestSchema.parse(req.body);
+      const response = await hedgehogOrchestrator.processRequest(request);
+      
+      res.json(response);
+    } catch (error) {
+      log(`❌ Failed to process Hedgehog request: ${(error as Error).message}`);
+      res.status(400).json({ error: (error as Error).message });
+    }
+  });
+
+  // Market Scout
+  app.post('/api/ai/market-scout', async (req, res) => {
+    try {
+      const { MarketScoutRequestSchema } = await import('../shared/ai-agent-schema');
+      const { marketScout } = await import('./ai-agents');
+      
+      const request = MarketScoutRequestSchema.parse(req.body);
+      const response = await marketScout.analyzeMarkets(request);
+      
+      res.json(response);
+    } catch (error) {
+      log(`❌ Failed to process Market Scout request: ${(error as Error).message}`);
+      res.status(400).json({ error: (error as Error).message });
+    }
+  });
+
+  // Compliance Sentinel AI
+  app.post('/api/ai/compliance-sentinel', async (req, res) => {
+    try {
+      const { ComplianceSentinelRequestSchema } = await import('../shared/ai-agent-schema');
+      const { complianceSentinelAI } = await import('./ai-agents');
+      
+      const request = ComplianceSentinelRequestSchema.parse(req.body);
+      const response = await complianceSentinelAI.validateAction(request);
+      
+      res.json(response);
+    } catch (error) {
+      log(`❌ Failed to process Compliance Sentinel request: ${(error as Error).message}`);
+      res.status(400).json({ error: (error as Error).message });
+    }
+  });
+
+  // Dry Run Engine
+  app.post('/api/ai/dry-run', async (req, res) => {
+    try {
+      const { DryRunRequestSchema } = await import('../shared/ai-agent-schema');
+      const { dryRunEngine } = await import('./ai-agents');
+      
+      const request = DryRunRequestSchema.parse(req.body);
+      const response = await dryRunEngine.executeDryRun(request);
+      
+      res.json(response);
+    } catch (error) {
+      log(`❌ Failed to process dry run request: ${(error as Error).message}`);
+      res.status(400).json({ error: (error as Error).message });
+    }
+  });
+
+  // Document Vault RAG
+  app.post('/api/ai/document-search', async (req, res) => {
+    try {
+      const { DocumentQuerySchema } = await import('../shared/ai-agent-schema');
+      const { documentVaultRAG } = await import('./ai-agents');
+      
+      const request = DocumentQuerySchema.parse(req.body);
+      const response = await documentVaultRAG.searchDocuments(request);
+      
+      res.json(response);
+    } catch (error) {
+      log(`❌ Failed to process document search request: ${(error as Error).message}`);
+      res.status(400).json({ error: (error as Error).message });
     }
   });
 
