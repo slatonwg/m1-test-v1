@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import authRoutes from './auth-routes';
 import { 
   insertCashPositionSchema, 
   insertDebtInstrumentSchema,
@@ -283,6 +284,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(newsletter);
     } catch (error) {
       res.status(500).json({ error: "Failed to generate newsletter" });
+    }
+  });
+
+  // Auth and enterprise control routes
+  app.use('/api/auth', authRoutes);
+
+  // Seed enterprise data endpoint
+  app.post('/api/seed-enterprise', async (req, res) => {
+    try {
+      const { seedEnterpriseData } = await import('./seed-enterprise');
+      const result = await seedEnterpriseData();
+      res.json({ message: 'Enterprise data seeded successfully', ...result });
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to seed enterprise data' });
     }
   });
 

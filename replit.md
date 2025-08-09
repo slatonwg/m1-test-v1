@@ -48,6 +48,17 @@ m1 is an AI-powered corporate finance OS designed for enterprise treasury teams.
 - **Citation System**: Complete document references with policy versions, sections, and relevant text excerpts for auditability
 - **AI Agent UI**: Interactive dashboard for testing all AI agents with real-time results display and export capabilities
 
+**Enterprise Controls & RBAC System**:
+- **Role-Based Access Control (RBAC)**: Complete Casbin integration with 4 roles (Admin, Treasurer, Analyst, Viewer) and granular permissions (view-cash, approve-hedge, execute-repurchase, edit-policy, etc.)
+- **Permission Matrix**: Comprehensive role-permission mappings with real-time permission checking for treasury operations
+- **Approval Workflow Engine**: Multi-step approval flows with configurable rules based on amount thresholds, currency, and transaction types
+- **Approval Flow Components**: Interactive approval cards with step tracking, comments, and role-based action buttons
+- **Append-Only Audit Logging**: Cryptographically signed audit trail with hash chaining for tamper detection and integrity verification
+- **Audit Log UI**: Advanced filtering, search, and verification interface with real-time success/failure tracking
+- **User Management**: Complete user administration with role assignment, permission viewing, and activity monitoring
+- **Enterprise API Layer**: 15+ endpoints for RBAC management, approval processing, and audit log access with proper authentication
+- **Demo Data Seeding**: Realistic enterprise scenarios with users, approval flows, and audit trails for testing
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.

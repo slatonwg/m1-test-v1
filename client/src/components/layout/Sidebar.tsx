@@ -13,7 +13,8 @@ import {
   FileCheck,
   Settings,
   MessageCircle,
-  Brain
+  Brain,
+  CheckCircle
 } from "lucide-react";
 import { ComplianceStatusIndicator } from '@/components/ComplianceStatusIndicator';
 
@@ -34,6 +35,8 @@ const navigationItems = [
   { path: "/policies", label: "Policy Manager", icon: FileCheck },
   { path: "/recaps", label: "Weekly Recaps", icon: FileText },
   { path: "/ai", label: "AI Agents", icon: Brain },
+  { path: "/approvals", label: "Approvals", icon: CheckCircle },
+  { path: "/audit", label: "Audit Logs", icon: Shield },
   { path: "/settings", label: "Settings", icon: Settings },
 ];
 

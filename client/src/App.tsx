@@ -17,6 +17,8 @@ import DataConnections from "@/pages/DataConnections";
 import PolicyManager from "@/pages/PolicyManager";
 import WeeklyRecaps from "@/pages/WeeklyRecaps";
 import AIAgents from "@/pages/AIAgents";
+import Approvals from "@/pages/Approvals";
+import AuditLogs from "@/pages/AuditLogs";
 import Settings from "@/pages/Settings";
 
 function Router() {
@@ -35,6 +37,8 @@ function Router() {
         <Route path="/policies" component={PolicyManager} />
         <Route path="/recaps" component={WeeklyRecaps} />
         <Route path="/ai" component={AIAgents} />
+        <Route path="/approvals" component={Approvals} />
+        <Route path="/audit" component={AuditLogs} />
         <Route path="/settings" component={Settings} />
         <Route component={NotFound} />
       </Switch>

@@ -3,6 +3,9 @@ import { pgTable, text, varchar, decimal, timestamp, integer, boolean, jsonb } f
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+// Re-export auth tables and schemas
+export * from './auth-schema';
+
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   username: text("username").notNull().unique(),
