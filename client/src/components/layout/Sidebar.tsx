@@ -14,6 +14,7 @@ import {
   Settings,
   MessageCircle
 } from "lucide-react";
+import { ComplianceStatusIndicator } from '@/components/ComplianceStatusIndicator';
 
 interface SidebarProps {
   onToggleCopilot: () => void;
@@ -57,9 +58,15 @@ export default function Sidebar({ onToggleCopilot }: SidebarProps) {
           
           return (
             <Link key={item.path} href={item.path}>
-              <div className={`nav-item ${isActive ? 'active' : ''}`}>
-                <Icon className="w-5 h-5" />
-                <span>{item.label}</span>
+              <div className={`nav-item ${isActive ? 'active' : ''} flex items-center justify-between`}>
+                <div className="flex items-center space-x-3">
+                  <Icon className="w-5 h-5" />
+                  <span>{item.label}</span>
+                </div>
+                {/* Show compliance indicator for pages with policy monitoring */}
+                {(item.path === '/fx' || item.path === '/repurchase' || item.path === '/policies') && (
+                  <ComplianceStatusIndicator pageContext={item.path.slice(1)} />
+                )}
               </div>
             </Link>
           );

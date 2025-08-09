@@ -23,6 +23,20 @@ m1 is an AI-powered corporate finance OS designed for enterprise treasury teams.
 - **Data Quality & Monitoring**: Real-time validation framework with balance reconciliation, completeness checks, and covenant compliance monitoring with automated reporting
 - **Comprehensive API Layer**: 13+ warehouse endpoints for lineage tracking, data quality monitoring, and business intelligence mart access with proper error handling
 
+**Policy Manager & Compliance Engine**:
+- **Enforceable Policy Objects**: Complete policy management system with versioning, effective dates, and approval workflows for hedge coverage, counterparty limits, repurchase limits, blackout calendars, and approval thresholds
+- **Policy Schema & Types**: Comprehensive TypeScript schemas for 7 policy types with flexible constraint objects and metadata tracking (PolicyType, PolicyStatus, ComplianceStatus, ApprovalLevel enums)
+- **Real-Time Compliance Sentinel**: Context-aware compliance engine that runs on page loads and user actions, returning JSON with breaches, warnings, and required approvals
+- **Breach Detection & Monitoring**: Production-grade violation detection for hedge coverage minimums (50% requirement), counterparty exposure limits ($500M threshold), and repurchase ADTV caps (20% of trading volume)
+- **Policy Violation Scenarios**: Realistic demo breaches including EUR/USD hedge coverage at 35% (HIGH severity), JPMorgan exposure at 115.5% of limit (CRITICAL), and repurchase volume at 130% of ADTV (HIGH)
+- **Warning & Risk Management**: Early warning system for approaching limits (85% counterparty utilization), expiring policies (52 days to renewal), and missing hedges ($25M GBP exposure)
+- **Approval Workflow Engine**: Multi-level approval requirements for large FX trades ($125M requiring CFO), bond investments ($75M requiring Treasurer), and program modifications (requiring Board approval)
+- **Policy Manager UI**: Complete frontend dashboard with policy registry, breach monitoring, warning alerts, and approval queue with severity badges and recommended actions
+- **Compliance Hooks & Integration**: React hooks for real-time compliance monitoring with 30-second refresh intervals and status indicators across all treasury modules
+- **Navigation Integration**: Compliance status indicators in sidebar navigation show red/yellow dots for FX, Repurchase, and Policy Manager pages with active breaches or warnings
+- **Context-Aware Monitoring**: Compliance Sentinel detects different violation types based on page context (fx=hedge coverage, repurchase=ADTV limits, counterparty=exposure limits)
+- **Production-Ready Implementation**: Complete API endpoints, TypeScript types, error handling, and real-time monitoring with automatic refresh cycles for enterprise treasury operations
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
