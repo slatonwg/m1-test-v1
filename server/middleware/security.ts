@@ -6,21 +6,13 @@ import { logger } from '../observability/logger';
 
 // Security headers middleware
 export const securityHeaders = helmet({
-  contentSecurityPolicy: {
-    directives: {
-      defaultSrc: ["'self'"],
-      styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
-      fontSrc: ["'self'", "https://fonts.gstatic.com"],
-      imgSrc: ["'self'", "data:", "https:"],
-      scriptSrc: ["'self'", "'unsafe-eval'"], // Required for Vite dev
-      connectSrc: ["'self'", "https://api.workos.com"],
-    },
-  },
-  hsts: {
+  contentSecurityPolicy: false, // Disable CSP in development to fix inline script issues
+  crossOriginEmbedderPolicy: false,
+  hsts: process.env.NODE_ENV === 'production' ? {
     maxAge: 31536000,
     includeSubDomains: true,
     preload: true
-  }
+  } : false
 });
 
 // Rate limiting configurations

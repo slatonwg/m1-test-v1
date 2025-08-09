@@ -35,7 +35,7 @@ export async function initializeEnterpriseTenant() {
       {
         id: 'user-admin-001',
         username: 'admin',
-        password: '', // SSO users don't need passwords
+        password: 'demo-password-hash', // Demo password for SSO users
         email: 'admin@treasury.company.com',
         firstName: 'Treasury',
         lastName: 'Administrator',
@@ -50,7 +50,7 @@ export async function initializeEnterpriseTenant() {
       {
         id: 'user-treasurer-001',
         username: 'treasurer',
-        password: '',
+        password: 'demo-password-hash',
         email: 'treasurer@treasury.company.com',
         firstName: 'Chief',
         lastName: 'Treasurer',
@@ -65,7 +65,7 @@ export async function initializeEnterpriseTenant() {
       {
         id: 'user-analyst-001',
         username: 'analyst',
-        password: '',
+        password: 'demo-password-hash',
         email: 'analyst@treasury.company.com',
         firstName: 'Senior',
         lastName: 'Analyst',

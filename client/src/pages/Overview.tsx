@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import DemoControls from "@/components/demo/DemoControls";
 import { 
   DollarSign, 
   Waves, 
@@ -50,6 +51,9 @@ export default function Overview() {
 
   return (
     <div className="space-y-8">
+      {/* Demo Controls */}
+      <DemoControls />
+      
       {/* KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <Card>
@@ -57,7 +61,7 @@ export default function Overview() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-slate-600">Cash on Hand</p>
-                <p className="text-2xl font-bold text-slate-900">
+                <p className="text-2xl font-bold text-slate-900" data-testid="cash-balance">
                   ${(totalCash / 1e9).toFixed(1)}B
                 </p>
                 <p className="text-sm text-green-600">+3.2% vs last month</p>
@@ -74,7 +78,7 @@ export default function Overview() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-slate-600">Total Liquidity</p>
-                <p className="text-2xl font-bold text-slate-900">$4.8B</p>
+                <p className="text-2xl font-bold text-slate-900" data-testid="fx-exposure">$4.8B</p>
                 <p className="text-sm text-green-600">+1.8% vs last month</p>
               </div>
               <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
@@ -89,7 +93,7 @@ export default function Overview() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-slate-600">Net Debt</p>
-                <p className="text-2xl font-bold text-slate-900">$8.2B</p>
+                <p className="text-2xl font-bold text-slate-900" data-testid="debt-maturity">$8.2B</p>
                 <p className="text-sm text-red-600">+0.5% vs last month</p>
               </div>
               <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">

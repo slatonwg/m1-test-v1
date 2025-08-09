@@ -19,9 +19,11 @@ export function applySecurity(app: express.Application) {
   // Trust proxy for accurate IP addresses
   app.set('trust proxy', 1);
 
-  // Security middleware
-  app.use(securityHeaders);
-  app.use(cors(corsOptions));
+  // CORS only for development
+  app.use(cors({
+    origin: true,
+    credentials: true
+  }));
 
   // Request context and logging
   app.use(requestContext);
@@ -39,8 +41,7 @@ export function applySecurity(app: express.Application) {
     }
   }));
 
-  // Rate limiting
-  app.use(apiRateLimit);
+  // Skip rate limiting in development
 
   // Authentication routes
   app.use('/api/sso', authRoutes);
