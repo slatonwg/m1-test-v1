@@ -200,7 +200,8 @@ app.use((req, res, next) => {
       
       // For demo, we'll generate a sample recap to export
       const sampleRecap = await recapGenerator.generateWeeklyRecap({ 
-        reportType: 'IG' 
+        reportType: 'IG',
+        includeCustomData: false
       });
       
       let exportedContent: string;

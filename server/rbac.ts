@@ -1,4 +1,4 @@
-import { Enforcer, newEnforcer } from 'casbin';
+import { Enforcer, newEnforcer, StringAdapter } from 'casbin';
 import { db } from './db';
 import { rbacPolicies, users, type UserRoleType, type PermissionType } from '@shared/schema';
 import { eq } from 'drizzle-orm';
@@ -50,8 +50,9 @@ class RBACService {
 
   async initialize() {
     try {
-      // Create enforcer with string adapter (temporary for development)
-      this.enforcer = await newEnforcer(RBAC_MODEL);
+      // Create enforcer with string model and adapter
+      const adapter = new StringAdapter('');
+      this.enforcer = await newEnforcer(RBAC_MODEL, adapter);
       
       // Load policies from database
       await this.loadPoliciesFromDB();
@@ -60,7 +61,17 @@ class RBACService {
       return this.enforcer;
     } catch (error) {
       console.error('❌ Failed to initialize RBAC:', error);
-      throw error;
+      // Initialize without database policies for now
+      try {
+        const adapter = new StringAdapter('');
+        this.enforcer = await newEnforcer(RBAC_MODEL, adapter);
+        await this.initializeDefaultPolicies();
+        console.log('✅ RBAC service initialized with default policies');
+        return this.enforcer;
+      } catch (fallbackError) {
+        console.error('❌ RBAC fallback initialization failed:', fallbackError);
+        throw fallbackError;
+      }
     }
   }
 
@@ -176,7 +187,7 @@ class RBACService {
       const user = await db.select().from(users).where(eq(users.id, userId)).limit(1);
       if (!user.length) return [];
 
-      const userRole = user[0].role;
+      const userRole = user[0].role as UserRoleType;
       const permissions = ROLE_PERMISSIONS[userRole] || [];
       return permissions;
     } catch (error) {
