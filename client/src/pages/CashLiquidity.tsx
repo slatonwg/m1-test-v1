@@ -7,21 +7,21 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Brain, TrendingUp, TrendingDown, DollarSign, Calendar } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { apiRequest } from "@/lib/queryClient";
-import type { DailyCashFlow, CashFlowLineItem } from "@shared/schema";
+import { formatCurrency, formatCurrencyCompact } from "../../../packages/utils/src/index";
+import type { DailyCashFlow, CashFlowLineItem, CashPosition, CashForecast } from "../../../packages/schemas/src/index";
 
 export default function CashLiquidity() {
   const queryClient = useQueryClient();
   
-  const { data: cashPositions, isLoading: positionsLoading } = useQuery({
+  const { data: cashPositions = [], isLoading: positionsLoading } = useQuery<CashPosition[]>({
     queryKey: ["/api/cash-positions"],
   });
 
-  const { data: cashForecasts, isLoading: forecastsLoading } = useQuery({
-    queryKey: ["/api/cash-forecasts"],
-    queryParams: { scenario: "Base" }
+  const { data: cashForecasts = [], isLoading: forecastsLoading } = useQuery<CashForecast[]>({
+    queryKey: ["/api/cash-forecasts?scenario=Base"],
   });
 
-  const { data: dailyCashFlows, isLoading: dailyFlowsLoading } = useQuery({
+  const { data: dailyCashFlows = [], isLoading: dailyFlowsLoading } = useQuery<DailyCashFlow[]>({
     queryKey: ["/api/daily-cash-flows"]
   });
 
@@ -36,8 +36,8 @@ export default function CashLiquidity() {
   });
 
   // Calculate totals
-  const totalCash = cashPositions?.reduce((sum: number, pos: any) => 
-    sum + parseFloat(pos.balance), 0) || 0;
+  const totalCash = cashPositions.reduce((sum: number, pos: CashPosition) => 
+    sum + parseFloat(pos.balance), 0);
   
   const revolvingCredit = 2000000000; // Mock data
   const totalLiquidity = totalCash + revolvingCredit;
@@ -45,33 +45,15 @@ export default function CashLiquidity() {
   const availableCapacity = totalLiquidity - minCashTarget;
 
   // Format chart data
-  const chartData = cashForecasts?.map((forecast: any, index: number) => ({
+  const chartData = cashForecasts.map((forecast: CashForecast) => ({
     week: `Week ${forecast.week}`,
     projectedCash: parseFloat(forecast.projectedCash) / 1e9,
     minimumTarget: 0.5
-  })) || [];
+  }));
 
-  const formatCurrency = (amount: number, decimals = 1) => {
-    if (amount >= 1e9) return `$${(amount / 1e9).toFixed(decimals)}B`;
-    if (amount >= 1e6) return `$${(amount / 1e6).toFixed(0)}M`;
-    return `$${amount.toFixed(0)}`;
-  };
 
-  // Compact formatting for KPI tiles
-  const formatCurrencyCompact = (amount: number): string => {
-    const absAmount = Math.abs(amount);
-    const sign = amount < 0 ? '-' : '';
-    
-    if (absAmount >= 1e9) {
-      return `${sign}$${(absAmount / 1e9).toFixed(1)}B`;
-    } else if (absAmount >= 1e6) {
-      return `${sign}$${(absAmount / 1e6).toFixed(0)}M`;
-    } else if (absAmount >= 1e3) {
-      return `${sign}$${(absAmount / 1e3).toFixed(0)}K`;
-    } else {
-      return `${sign}$${absAmount.toFixed(0)}`;
-    }
-  };
+
+
 
   const getStatusBadge = (status: string) => {
     switch (status) {

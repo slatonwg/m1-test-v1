@@ -4,6 +4,16 @@
 
 m1 is an AI-powered corporate finance OS designed for enterprise treasury teams. The application unifies treasury management, FX & rates, debt markets, share repurchase programs, investor relations, risk controls, and workflow automation into a single platform. Built as a clickable prototype to demonstrate core functionality for treasurers, CFOs, and cash managers at large public companies.
 
+## Recent Changes (2025-08-09)
+
+**Monorepo-lite Architecture Implementation**:
+- Refactored to monorepo structure with `apps/web` (Next.js App Router) and shared packages
+- Created `packages/schemas` with Zod models for all domain objects
+- Created `packages/utils` with formatters, currency utilities, and date helpers
+- Replaced all `any` types with Zod-inferred types for complete type safety
+- Implemented Next.js API routes with proper request/response validation
+- All API handlers validate inputs/outputs against Zod schemas and return 400 on invalid payloads
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
