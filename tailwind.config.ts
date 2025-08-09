@@ -46,6 +46,14 @@ export default {
           DEFAULT: "var(--destructive)",
           foreground: "var(--destructive-foreground)",
         },
+        warning: {
+          DEFAULT: "var(--warning)",
+          foreground: "var(--warning-foreground)",
+        },
+        success: {
+          DEFAULT: "var(--success)",
+          foreground: "var(--success-foreground)",
+        },
         border: "var(--border)",
         input: "var(--input)",
         ring: "var(--ring)",
@@ -66,6 +74,22 @@ export default {
           border: "var(--sidebar-border)",
           ring: "var(--sidebar-ring)",
         },
+      },
+      spacing: {
+        "xs": "var(--spacing-xs)",
+        "sm": "var(--spacing-sm)", 
+        "base": "var(--spacing-base)",
+        "lg": "var(--spacing-lg)",
+        "xl": "var(--spacing-xl)",
+        "2xl": "var(--spacing-2xl)",
+        "3xl": "var(--spacing-3xl)",
+        "18": "4.5rem",
+      },
+      boxShadow: {
+        'sm': 'var(--shadow-sm)',
+        'base': 'var(--shadow-base)',
+        'lg': 'var(--shadow-lg)',
+        'xl': 'var(--shadow-xl)',
       },
       keyframes: {
         "accordion-down": {

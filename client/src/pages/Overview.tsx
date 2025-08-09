@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { DataEmptyState, LoadingEmptyState, ErrorEmptyState } from "@/components/ui/empty-state";
+import { SuccessStatus, WarningStatus, InfoStatus } from "@/components/ui/status-indicator";
 import DemoControls from "@/components/demo/DemoControls";
 import { 
   DollarSign, 
@@ -10,7 +12,11 @@ import {
   FilePlus,
   Shield,
   Grid3X3,
-  MessageCircle
+  MessageCircle,
+  TrendingUp,
+  AlertTriangle,
+  CheckCircle,
+  Info
 } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, Legend } from "recharts";
 
@@ -41,205 +47,277 @@ const maturityData = [
 ];
 
 export default function Overview() {
-  const { data: cashPositions } = useQuery({
+  const { data: cashPositions, isLoading, error } = useQuery({
     queryKey: ["/api/cash-positions"],
   });
 
   // Calculate total cash
-  const totalCash = cashPositions?.reduce((sum: number, pos: any) => 
-    sum + parseFloat(pos.balance), 0) || 0;
+  const totalCash = cashPositions && Array.isArray(cashPositions) 
+    ? cashPositions.reduce((sum: number, pos: any) => sum + parseFloat(pos.balance), 0) 
+    : 0;
 
   return (
-    <div className="space-y-8">
+    <div className="page-content">
+      {/* Skip link for accessibility */}
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
+
+      {/* Page Header */}
+      <header className="page-header">
+        <h1 className="page-title">Treasury Dashboard</h1>
+        <p className="page-description">
+          Monitor cash positions, liquidity metrics, and key treasury operations in real-time.
+        </p>
+      </header>
+
       {/* Demo Controls */}
       <DemoControls />
       
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-slate-600">Cash on Hand</p>
-                <p className="text-2xl font-bold text-slate-900" data-testid="cash-balance">
-                  ${(totalCash / 1e9).toFixed(1)}B
-                </p>
-                <p className="text-sm text-green-600">+3.2% vs last month</p>
-              </div>
-              <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-                <DollarSign className="w-6 h-6 text-green-600" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+      <main id="main-content">
+        {/* Status Banner */}
+        <div className="mb-6 p-4 bg-muted/30 rounded-lg border border-border">
+          <div className="flex items-center gap-4">
+            <InfoStatus icon={Info}>
+              Demo Environment
+            </InfoStatus>
+            <SuccessStatus icon={CheckCircle}>
+              All Systems Operational
+            </SuccessStatus>
+            <WarningStatus icon={AlertTriangle}>
+              Mock Data in Use
+            </WarningStatus>
+          </div>
+        </div>
 
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-slate-600">Total Liquidity</p>
-                <p className="text-2xl font-bold text-slate-900" data-testid="fx-exposure">$4.8B</p>
-                <p className="text-sm text-green-600">+1.8% vs last month</p>
+        {/* KPI Cards */}
+        <section aria-labelledby="kpi-section">
+          <h2 id="kpi-section" className="sr-only">Key Performance Indicators</h2>
+          
+          {isLoading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+              {[...Array(4)].map((_, i) => (
+                <Card key={i} className="treasury-card-comfortable">
+                  <div className="flex items-start justify-between">
+                    <div className="space-y-2">
+                      <div className="skeleton-text w-24"></div>
+                      <div className="skeleton-title w-16"></div>
+                      <div className="skeleton-text w-20"></div>
+                    </div>
+                    <div className="skeleton w-12 h-12 rounded-lg"></div>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          ) : error ? (
+            <ErrorEmptyState 
+              title="Failed to load KPI data"
+              description="We couldn't retrieve the latest treasury metrics. Please try refreshing the page."
+              action={{
+                label: "Retry",
+                onClick: () => window.location.reload()
+              }}
+            />
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+              <Card className="treasury-card-comfortable" role="article" aria-labelledby="cash-on-hand">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <p id="cash-on-hand" className="kpi-label">Cash on Hand</p>
+                    <p className="kpi-value" data-testid="cash-balance">
+                      ${(totalCash / 1e9).toFixed(1)}B
+                    </p>
+                    <p className="kpi-change positive">
+                      <TrendingUp className="w-3 h-3 inline mr-1" aria-hidden="true" />
+                      +3.2% vs last month
+                    </p>
+                  </div>
+                  <div className="w-12 h-12 bg-success/10 rounded-lg flex items-center justify-center">
+                    <DollarSign className="w-6 h-6 text-success" aria-hidden="true" />
+                  </div>
+                </div>
+              </Card>
+
+              <Card className="treasury-card-comfortable" role="article" aria-labelledby="liquidity-ratio">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <p id="liquidity-ratio" className="kpi-label">Liquidity Ratio</p>
+                    <p className="kpi-value">4.2x</p>
+                    <p className="kpi-change neutral">Optimal range</p>
+                  </div>
+                  <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
+                    <Waves className="w-6 h-6 text-primary" aria-hidden="true" />
+                  </div>
+                </div>
+              </Card>
+
+              <Card className="treasury-card-comfortable" role="article" aria-labelledby="total-debt">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <p id="total-debt" className="kpi-label">Total Debt</p>
+                    <p className="kpi-value">$8.3B</p>
+                    <p className="kpi-change negative">
+                      <TrendingDown className="w-3 h-3 inline mr-1" aria-hidden="true" />
+                      -1.8% vs last month
+                    </p>
+                  </div>
+                  <div className="w-12 h-12 bg-destructive/10 rounded-lg flex items-center justify-center">
+                    <TrendingDown className="w-6 h-6 text-destructive" aria-hidden="true" />
+                  </div>
+                </div>
+              </Card>
+
+              <Card className="treasury-card-comfortable" role="article" aria-labelledby="hedge-coverage">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <p id="hedge-coverage" className="kpi-label">Hedge Coverage</p>
+                    <p className="kpi-value">78%</p>
+                    <p className="kpi-change neutral">Within policy</p>
+                  </div>
+                  <div className="w-12 h-12 bg-warning/10 rounded-lg flex items-center justify-center">
+                    <Percent className="w-6 h-6 text-warning" aria-hidden="true" />
+                  </div>
+                </div>
+              </Card>
+            </div>
+          )}
+        </section>
+
+        {/* Charts */}
+        <section aria-labelledby="charts-section">
+          <h2 id="charts-section" className="text-xl font-semibold mb-6">Treasury Analytics</h2>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            {/* Liquidity Trend Chart */}
+            <Card className="chart-container" role="img" aria-labelledby="liquidity-chart-title">
+              <div className="chart-header">
+                <h3 id="liquidity-chart-title" className="chart-title">Liquidity Trend</h3>
+                <p className="text-sm text-muted-foreground">12-month rolling average</p>
               </div>
-              <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                <Waves className="w-6 h-6 text-blue-600" />
+              <div className="h-[300px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={liquidityData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
+                    <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
+                    <XAxis 
+                      dataKey="month" 
+                      tick={{ fontSize: 12 }}
+                      axisLine={{ stroke: '#e2e8f0' }}
+                    />
+                    <YAxis 
+                      tick={{ fontSize: 12 }}
+                      axisLine={{ stroke: '#e2e8f0' }}
+                    />
+                    <Tooltip 
+                      contentStyle={{ 
+                        backgroundColor: 'hsl(var(--card))',
+                        border: '1px solid hsl(var(--border))',
+                        borderRadius: 'var(--radius)',
+                        fontSize: '12px'
+                      }}
+                    />
+                    <Line 
+                      type="monotone" 
+                      dataKey="liquidity" 
+                      stroke="hsl(var(--primary))" 
+                      strokeWidth={3}
+                      dot={{ fill: 'hsl(var(--primary))', strokeWidth: 2, r: 4 }}
+                      activeDot={{ r: 6, stroke: 'hsl(var(--primary))', strokeWidth: 2 }}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
               </div>
-            </div>
-          </CardContent>
-        </Card>
+            </Card>
 
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-slate-600">Net Debt</p>
-                <p className="text-2xl font-bold text-slate-900" data-testid="debt-maturity">$8.2B</p>
-                <p className="text-sm text-red-600">+0.5% vs last month</p>
+            {/* Debt Maturity Profile */}
+            <Card className="chart-container" role="img" aria-labelledby="maturity-chart-title">
+              <div className="chart-header">
+                <h3 id="maturity-chart-title" className="chart-title">Debt Maturity Wall ($B)</h3>
+                <p className="text-sm text-muted-foreground">Outstanding debt by maturity</p>
               </div>
-              <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
-                <TrendingDown className="w-6 h-6 text-red-600" />
+              <div className="h-[300px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={maturityData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
+                    <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
+                    <XAxis 
+                      dataKey="year" 
+                      tick={{ fontSize: 12 }}
+                      axisLine={{ stroke: '#e2e8f0' }}
+                    />
+                    <YAxis 
+                      tick={{ fontSize: 12 }}
+                      axisLine={{ stroke: '#e2e8f0' }}
+                    />
+                    <Tooltip 
+                      contentStyle={{ 
+                        backgroundColor: 'hsl(var(--card))',
+                        border: '1px solid hsl(var(--border))',
+                        borderRadius: 'var(--radius)',
+                        fontSize: '12px'
+                      }}
+                    />
+                    <Legend />
+                    <Bar dataKey="USD" fill="hsl(var(--primary))" radius={[2, 2, 0, 0]} />
+                    <Bar dataKey="EUR" fill="hsl(var(--success))" radius={[2, 2, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
               </div>
-            </div>
-          </CardContent>
-        </Card>
+            </Card>
+          </div>
+        </section>
 
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-slate-600">Weighted Avg Coupon</p>
-                <p className="text-2xl font-bold text-slate-900">4.35%</p>
-                <p className="text-sm text-slate-500">Fixed rate portfolio</p>
+        {/* Quick Actions */}
+        <section aria-labelledby="actions-section">
+          <h2 id="actions-section" className="text-xl font-semibold mb-6">Quick Actions</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <Button
+              variant="outline"
+              className="treasury-card-comfortable h-auto flex-col space-y-3 border-dashed hover:bg-accent/50"
+              aria-describedby="new-transaction-desc"
+            >
+              <FilePlus className="w-8 h-8 text-muted-foreground" aria-hidden="true" />
+              <div className="text-center">
+                <h3 className="font-medium text-foreground">New Transaction</h3>
+                <p id="new-transaction-desc" className="text-sm text-muted-foreground">Record treasury activity</p>
               </div>
-              <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-                <Percent className="w-6 h-6 text-purple-600" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>Liquidity Trend</CardTitle>
-            <select className="text-sm border border-slate-300 rounded-md px-3 py-1">
-              <option>Last 12 months</option>
-              <option>Last 6 months</option>
-              <option>Last 3 months</option>
-            </select>
-          </CardHeader>
-          <CardContent>
-            <div className="h-[300px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={liquidityData}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="month" />
-                  <YAxis tickFormatter={(value) => `$${value}B`} />
-                  <Tooltip formatter={(value) => [`$${value}B`, 'Total Liquidity']} />
-                  <Line 
-                    type="monotone" 
-                    dataKey="liquidity" 
-                    stroke="hsl(var(--primary))" 
-                    strokeWidth={2}
-                    dot={{ fill: "hsl(var(--primary))" }}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>Debt Maturity Wall</CardTitle>
-            <Button variant="outline" size="sm">View Details</Button>
-          </CardHeader>
-          <CardContent>
-            <div className="h-[300px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={maturityData}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="year" />
-                  <YAxis tickFormatter={(value) => `$${value}B`} />
-                  <Tooltip formatter={(value) => [`$${value}B`]} />
-                  <Legend />
-                  <Bar dataKey="USD" stackId="a" fill="hsl(var(--primary))" name="USD ($B)" />
-                  <Bar dataKey="EUR" stackId="a" fill="hsl(var(--chart-2))" name="EUR (€B)" />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Market Updates and Actions */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>This Week in Markets</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="border-l-4 border-blue-500 pl-4">
-              <p className="font-medium text-slate-900">Fed Holds Rates Steady</p>
-              <p className="text-sm text-slate-600">Federal Reserve maintains 5.25-5.50% target range, signals data-dependent approach for 2024</p>
-            </div>
-            <div className="border-l-4 border-green-500 pl-4">
-              <p className="font-medium text-slate-900">Credit Spreads Tighten</p>
-              <p className="text-sm text-slate-600">Investment grade spreads narrow 5bps week-over-week on strong earnings momentum</p>
-            </div>
-            <div className="border-l-4 border-yellow-500 pl-4">
-              <p className="font-medium text-slate-900">Dollar Strength Continues</p>
-              <p className="text-sm text-slate-600">DXY up 0.8% on robust economic data, EUR/USD tests 1.0800 support</p>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Treasurer's Watch</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-              <p className="font-medium text-yellow-800">Q1 Funding Window</p>
-              <p className="text-sm text-yellow-700">$1.2B term loan maturing March 2024. Market conditions favorable for refinancing.</p>
-            </div>
-            <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-              <p className="font-medium text-blue-800">FX Hedge Rolling</p>
-              <p className="text-sm text-blue-700">EUR exposure hedges expire Dec 31. Consider extending based on forward curve.</p>
-            </div>
-            <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
-              <p className="font-medium text-green-800">10b5-1 Execution</p>
-              <p className="text-sm text-green-700">On track to complete $1.3B authorization by Q2 2024 based on current pace.</p>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Quick Actions</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <Button className="w-full justify-center" size="lg">
-              <FilePlus className="w-4 h-4 mr-2" />
-              Create Board Pack
             </Button>
-            <Button className="w-full justify-center" variant="outline" size="lg">
-              <Shield className="w-4 h-4 mr-2" />
-              Run FX Hedge Plan
+
+            <Button
+              variant="outline"
+              className="treasury-card-comfortable h-auto flex-col space-y-3 border-dashed hover:bg-accent/50"
+              aria-describedby="risk-review-desc"
+            >
+              <Shield className="w-8 h-8 text-muted-foreground" aria-hidden="true" />
+              <div className="text-center">
+                <h3 className="font-medium text-foreground">Risk Review</h3>
+                <p id="risk-review-desc" className="text-sm text-muted-foreground">Check exposure limits</p>
+              </div>
             </Button>
-            <Button className="w-full justify-center" variant="outline" size="lg">
-              <Grid3X3 className="w-4 h-4 mr-2" />
-              Update 10b5-1 Grid
+
+            <Button
+              variant="outline"
+              className="treasury-card-comfortable h-auto flex-col space-y-3 border-dashed hover:bg-accent/50"
+              aria-describedby="portfolio-view-desc"
+            >
+              <Grid3X3 className="w-8 h-8 text-muted-foreground" aria-hidden="true" />
+              <div className="text-center">
+                <h3 className="font-medium text-foreground">Portfolio View</h3>
+                <p id="portfolio-view-desc" className="text-sm text-muted-foreground">Analyze positions</p>
+              </div>
             </Button>
-            <Button className="w-full justify-center" variant="outline" size="lg">
-              <MessageCircle className="w-4 h-4 mr-2" />
-              Ask AI Copilot
+
+            <Button
+              variant="outline"
+              className="treasury-card-comfortable h-auto flex-col space-y-3 border-dashed hover:bg-accent/50"
+              aria-describedby="ai-assistant-desc"
+            >
+              <MessageCircle className="w-8 h-8 text-muted-foreground" aria-hidden="true" />
+              <div className="text-center">
+                <h3 className="font-medium text-foreground">AI Assistant</h3>
+                <p id="ai-assistant-desc" className="text-sm text-muted-foreground">Ask treasury questions</p>
+              </div>
             </Button>
-          </CardContent>
-        </Card>
-      </div>
+          </div>
+        </section>
+      </main>
     </div>
   );
 }

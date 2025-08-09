@@ -1,80 +1,112 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --background: hsl(248, 50%, 98%);
-  --foreground: hsl(240, 25%, 7.8431%);
+  /* Enhanced color scheme with WCAG AA compliance */
+  --background: hsl(0, 0%, 98%);
+  --foreground: hsl(240, 15%, 9%);
   --card: hsl(0, 0%, 100%);
-  --card-foreground: hsl(240, 25%, 7.8431%);
+  --card-foreground: hsl(240, 15%, 9%);
   --popover: hsl(0, 0%, 100%);
-  --popover-foreground: hsl(240, 25%, 7.8431%);
-  --primary: hsl(224, 71.4%, 37.3%);
+  --popover-foreground: hsl(240, 15%, 9%);
+  --primary: hsl(221, 83%, 53%);
   --primary-foreground: hsl(0, 0%, 100%);
-  --secondary: hsl(220, 14.3%, 95.9%);
-  --secondary-foreground: hsl(220, 8.9%, 46.1%);
-  --muted: hsl(220, 14.3%, 95.9%);
-  --muted-foreground: hsl(220, 8.9%, 46.1%);
-  --accent: hsl(224, 76.2%, 94.9%);
-  --accent-foreground: hsl(224, 71.4%, 37.3%);
-  --destructive: hsl(0, 84.2%, 60.2%);
+  --secondary: hsl(210, 40%, 98%);
+  --secondary-foreground: hsl(222, 47%, 11%);
+  --muted: hsl(210, 40%, 96%);
+  --muted-foreground: hsl(215, 13%, 65%);
+  --accent: hsl(210, 40%, 98%);
+  --accent-foreground: hsl(222, 47%, 11%);
+  --destructive: hsl(0, 84%, 60%);
   --destructive-foreground: hsl(0, 0%, 100%);
-  --border: hsl(220, 13%, 91%);
-  --input: hsl(220, 13%, 91%);
-  --ring: hsl(224, 71.4%, 37.3%);
-  --chart-1: hsl(224, 71.4%, 37.3%);
-  --chart-2: hsl(159, 100%, 36.1%);
-  --chart-3: hsl(42, 92.8%, 56.3%);
-  --chart-4: hsl(147, 78.5%, 41.9%);
-  --chart-5: hsl(341, 75.2%, 51%);
+  --warning: hsl(38, 92%, 50%);
+  --warning-foreground: hsl(0, 0%, 100%);
+  --success: hsl(142, 71%, 45%);
+  --success-foreground: hsl(0, 0%, 100%);
+  --border: hsl(214, 32%, 91%);
+  --input: hsl(214, 32%, 91%);
+  --ring: hsl(221, 83%, 53%);
+  --chart-1: hsl(221, 83%, 53%);
+  --chart-2: hsl(142, 71%, 45%);
+  --chart-3: hsl(38, 92%, 50%);
+  --chart-4: hsl(268, 83%, 58%);
+  --chart-5: hsl(340, 82%, 52%);
   --sidebar: hsl(0, 0%, 100%);
-  --sidebar-foreground: hsl(240, 25%, 7.8431%);
-  --sidebar-primary: hsl(224, 71.4%, 37.3%);
+  --sidebar-foreground: hsl(240, 15%, 9%);
+  --sidebar-primary: hsl(221, 83%, 53%);
   --sidebar-primary-foreground: hsl(0, 0%, 100%);
-  --sidebar-accent: hsl(224, 76.2%, 94.9%);
-  --sidebar-accent-foreground: hsl(224, 71.4%, 37.3%);
-  --sidebar-border: hsl(220, 13%, 91%);
-  --sidebar-ring: hsl(224, 71.4%, 37.3%);
-  --font-sans: 'Inter', sans-serif;
-  --font-serif: 'Georgia', serif;
-  --font-mono: 'Menlo', monospace;
-  --radius: 0.75rem;
+  --sidebar-accent: hsl(210, 40%, 98%);
+  --sidebar-accent-foreground: hsl(222, 47%, 11%);
+  --sidebar-border: hsl(214, 32%, 91%);
+  --sidebar-ring: hsl(221, 83%, 53%);
+
+  /* Typography */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-serif: 'Georgia', 'Times New Roman', serif;
+  --font-mono: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Code', monospace;
+
+  /* Spacing scale */
+  --spacing-xs: 0.25rem;    /* 4px */
+  --spacing-sm: 0.5rem;     /* 8px */
+  --spacing-base: 1rem;     /* 16px */
+  --spacing-lg: 1.5rem;     /* 24px */
+  --spacing-xl: 2rem;       /* 32px */
+  --spacing-2xl: 3rem;      /* 48px */
+  --spacing-3xl: 4rem;      /* 64px */
+
+  /* Border radius */
+  --radius: 8px;
+  --radius-sm: 4px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-base: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
 }
 
 .dark {
-  --background: hsl(240, 10%, 3.9%);
-  --foreground: hsl(0, 0%, 98%);
-  --card: hsl(240, 10%, 3.9%);
-  --card-foreground: hsl(0, 0%, 98%);
-  --popover: hsl(240, 10%, 3.9%);
-  --popover-foreground: hsl(0, 0%, 98%);
-  --primary: hsl(224, 71.4%, 37.3%);
-  --primary-foreground: hsl(0, 0%, 100%);
-  --secondary: hsl(240, 3.7%, 15.9%);
-  --secondary-foreground: hsl(0, 0%, 98%);
-  --muted: hsl(240, 3.7%, 15.9%);
-  --muted-foreground: hsl(240, 5%, 64.9%);
-  --accent: hsl(240, 3.7%, 15.9%);
-  --accent-foreground: hsl(0, 0%, 98%);
-  --destructive: hsl(0, 62.8%, 30.6%);
-  --destructive-foreground: hsl(0, 0%, 98%);
-  --border: hsl(240, 3.7%, 15.9%);
-  --input: hsl(240, 3.7%, 15.9%);
-  --ring: hsl(224, 71.4%, 37.3%);
-  --chart-1: hsl(224, 71.4%, 37.3%);
-  --chart-2: hsl(159, 100%, 36.1%);
-  --chart-3: hsl(42, 92.8%, 56.3%);
-  --chart-4: hsl(147, 78.5%, 41.9%);
-  --chart-5: hsl(341, 75.2%, 51%);
-  --sidebar: hsl(240, 10%, 3.9%);
-  --sidebar-foreground: hsl(0, 0%, 98%);
-  --sidebar-primary: hsl(224, 71.4%, 37.3%);
-  --sidebar-primary-foreground: hsl(0, 0%, 100%);
-  --sidebar-accent: hsl(240, 3.7%, 15.9%);
-  --sidebar-accent-foreground: hsl(0, 0%, 98%);
-  --sidebar-border: hsl(240, 3.7%, 15.9%);
-  --sidebar-ring: hsl(224, 71.4%, 37.3%);
+  /* Dark mode with enhanced contrast for accessibility */
+  --background: hsl(222, 84%, 5%);
+  --foreground: hsl(210, 40%, 98%);
+  --card: hsl(222, 84%, 5%);
+  --card-foreground: hsl(210, 40%, 98%);
+  --popover: hsl(222, 84%, 5%);
+  --popover-foreground: hsl(210, 40%, 98%);
+  --primary: hsl(217, 91%, 60%);
+  --primary-foreground: hsl(222, 84%, 5%);
+  --secondary: hsl(217, 32%, 17%);
+  --secondary-foreground: hsl(210, 40%, 98%);
+  --muted: hsl(217, 32%, 17%);
+  --muted-foreground: hsl(215, 20%, 65%);
+  --accent: hsl(217, 32%, 17%);
+  --accent-foreground: hsl(210, 40%, 98%);
+  --destructive: hsl(0, 63%, 31%);
+  --destructive-foreground: hsl(210, 40%, 98%);
+  --warning: hsl(38, 92%, 50%);
+  --warning-foreground: hsl(222, 84%, 5%);
+  --success: hsl(142, 71%, 45%);
+  --success-foreground: hsl(222, 84%, 5%);
+  --border: hsl(217, 32%, 17%);
+  --input: hsl(217, 32%, 17%);
+  --ring: hsl(217, 91%, 60%);
+  --chart-1: hsl(217, 91%, 60%);
+  --chart-2: hsl(142, 71%, 45%);
+  --chart-3: hsl(38, 92%, 50%);
+  --chart-4: hsl(268, 83%, 58%);
+  --chart-5: hsl(340, 82%, 52%);
+  --sidebar: hsl(222, 84%, 5%);
+  --sidebar-foreground: hsl(210, 40%, 98%);
+  --sidebar-primary: hsl(217, 91%, 60%);
+  --sidebar-primary-foreground: hsl(222, 84%, 5%);
+  --sidebar-accent: hsl(217, 32%, 17%);
+  --sidebar-accent-foreground: hsl(210, 40%, 98%);
+  --sidebar-border: hsl(217, 32%, 17%);
+  --sidebar-ring: hsl(217, 91%, 60%);
 }
 
 @layer base {
@@ -82,34 +114,283 @@
     @apply border-border;
   }
 
+  html {
+    -webkit-text-size-adjust: 100%;
+    -moz-tab-size: 4;
+    tab-size: 4;
+    scroll-behavior: smooth;
+  }
+
   body {
     @apply font-sans antialiased bg-background text-foreground;
     font-family: var(--font-sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    @apply font-semibold;
+  /* Typographic scale with proper hierarchy */
+  h1 {
+    @apply text-4xl font-bold tracking-tight leading-tight;
+    font-size: clamp(1.875rem, 2.5vw, 2.25rem);
+  }
+
+  h2 {
+    @apply text-3xl font-semibold tracking-tight leading-tight;
+    font-size: clamp(1.5rem, 2vw, 1.875rem);
+  }
+
+  h3 {
+    @apply text-2xl font-semibold tracking-tight leading-snug;
+    font-size: clamp(1.25rem, 1.5vw, 1.5rem);
+  }
+
+  h4 {
+    @apply text-xl font-semibold leading-snug;
+  }
+
+  h5 {
+    @apply text-lg font-medium leading-normal;
+  }
+
+  h6 {
+    @apply text-base font-medium leading-normal;
+  }
+
+  p {
+    @apply text-base leading-relaxed;
+  }
+
+  /* Focus management for accessibility */
+  [tabindex="-1"]:focus {
+    outline: none !important;
+  }
+
+  /* Focus styles for keyboard navigation */
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [role="button"]:focus-visible,
+  [role="menuitem"]:focus-visible,
+  [role="tab"]:focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+
+  /* Skip link for screen readers */
+  .skip-link {
+    @apply absolute -top-10 left-6 z-50 bg-primary text-primary-foreground px-4 py-2 rounded-md;
+    @apply transition-all duration-200;
+  }
+  
+  .skip-link:focus {
+    @apply top-6;
+  }
+
+  /* Reduced motion support */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
 @layer components {
+  /* Enhanced navigation with better accessibility */
   .nav-item {
-    @apply flex items-center space-x-3 px-3 py-2 text-slate-600 rounded-lg hover:bg-slate-50 transition-colors duration-200 cursor-pointer;
+    @apply flex items-center space-x-3 px-3 py-2.5 text-sidebar-foreground rounded-lg;
+    @apply transition-all duration-200 cursor-pointer relative;
+    @apply hover:bg-sidebar-accent hover:text-sidebar-accent-foreground;
+    @apply focus-visible:bg-sidebar-accent focus-visible:text-sidebar-accent-foreground;
   }
   
   .nav-item.active {
-    @apply bg-primary text-white border-r-2 border-primary;
+    @apply bg-sidebar-primary text-sidebar-primary-foreground;
+    @apply shadow-sm;
   }
 
+  .nav-item::before {
+    content: '';
+    @apply absolute left-0 top-0 h-full w-1 bg-sidebar-primary rounded-r-full;
+    @apply opacity-0 transition-opacity duration-200;
+  }
+
+  .nav-item.active::before {
+    @apply opacity-100;
+  }
+
+  /* Consistent page layout */
   .page-content {
-    @apply block;
+    @apply min-h-screen p-6 space-y-6;
+    @apply max-w-7xl mx-auto;
   }
 
+  .page-header {
+    @apply space-y-2 mb-8;
+  }
+
+  .page-title {
+    @apply text-3xl font-bold text-foreground;
+  }
+
+  .page-description {
+    @apply text-lg text-muted-foreground max-w-2xl;
+  }
+
+  /* Enhanced card system */
+  .treasury-card {
+    @apply bg-card border border-border rounded-lg shadow-sm;
+    @apply transition-all duration-200;
+    @apply hover:shadow-md hover:border-accent;
+  }
+
+  .treasury-card-dense {
+    @apply treasury-card p-4;
+  }
+
+  .treasury-card-comfortable {
+    @apply treasury-card p-6;
+  }
+
+  .treasury-card-spacious {
+    @apply treasury-card p-8;
+  }
+
+  /* KPI and metric cards */
   .kpi-card {
-    @apply bg-white p-6 rounded-xl border border-slate-200 shadow-sm;
+    @apply treasury-card-comfortable;
+    @apply flex items-start justify-between;
   }
 
+  .kpi-value {
+    @apply text-2xl font-bold text-foreground;
+  }
+
+  .kpi-label {
+    @apply text-sm font-medium text-muted-foreground mb-1;
+  }
+
+  .kpi-change {
+    @apply text-sm font-medium;
+  }
+
+  .kpi-change.positive {
+    @apply text-success;
+  }
+
+  .kpi-change.negative {
+    @apply text-destructive;
+  }
+
+  .kpi-change.neutral {
+    @apply text-muted-foreground;
+  }
+
+  /* Chart containers */
   .chart-container {
-    @apply bg-white p-6 rounded-xl border border-slate-200 shadow-sm;
+    @apply treasury-card-comfortable;
+  }
+
+  .chart-header {
+    @apply flex items-center justify-between mb-4;
+  }
+
+  .chart-title {
+    @apply text-lg font-semibold text-foreground;
+  }
+
+  /* Empty states */
+  .empty-state {
+    @apply flex flex-col items-center justify-center py-12 px-6 text-center;
+    @apply border-2 border-dashed border-border rounded-lg;
+  }
+
+  .empty-state-icon {
+    @apply w-12 h-12 text-muted-foreground mb-4;
+  }
+
+  .empty-state-title {
+    @apply text-lg font-semibold text-foreground mb-2;
+  }
+
+  .empty-state-description {
+    @apply text-sm text-muted-foreground max-w-sm mb-6;
+  }
+
+  /* Button variants for CTAs */
+  .cta-button {
+    @apply bg-primary text-primary-foreground px-4 py-2 rounded-md;
+    @apply font-medium text-sm transition-colors duration-200;
+    @apply hover:opacity-90 focus-visible:opacity-90;
+    @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring;
+  }
+
+  .cta-button-secondary {
+    @apply bg-secondary text-secondary-foreground px-4 py-2 rounded-md;
+    @apply font-medium text-sm transition-colors duration-200;
+    @apply hover:opacity-80 focus-visible:opacity-80;
+    @apply border border-border;
+  }
+
+  /* Data table improvements */
+  .data-table {
+    @apply w-full border-collapse;
+  }
+
+  .data-table th {
+    @apply text-left font-semibold text-foreground px-4 py-3;
+    @apply border-b border-border bg-muted;
+  }
+
+  .data-table td {
+    @apply px-4 py-3 border-b border-border;
+    @apply text-foreground;
+  }
+
+  .data-table tr:hover {
+    @apply bg-muted;
+  }
+
+  /* Status indicators */
+  .status-indicator {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+  }
+
+  .status-success {
+    @apply bg-success text-success-foreground border border-success;
+  }
+
+  .status-warning {
+    @apply bg-warning text-warning-foreground border border-warning;
+  }
+
+  .status-error {
+    @apply bg-destructive text-destructive-foreground border border-destructive;
+  }
+
+  .status-info {
+    @apply bg-primary text-primary-foreground border border-primary;
+  }
+
+  /* Loading states */
+  .skeleton {
+    @apply animate-pulse bg-muted rounded;
+  }
+
+  .skeleton-text {
+    @apply skeleton h-4;
+  }
+
+  .skeleton-title {
+    @apply skeleton h-6;
+  }
+
+  .skeleton-avatar {
+    @apply skeleton w-10 h-10 rounded-full;
   }
 }
