@@ -1,11 +1,16 @@
 import { Suspense } from 'react';
 import { AppLayout } from '@/components/layout/AppLayout';
-import { Overview } from '@/components/pages/Overview';
+import { Dashboard } from '@/components/pages/Dashboard';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 
-// Loading component for the Overview page
-function OverviewSkeleton() {
+export const metadata = {
+  title: 'Treasury Dashboard - m1 Finance',
+  description: 'Executive treasury dashboard with real-time cash flows, FX coverage, CFaR metrics, and rate sensitivity.',
+};
+
+// Loading component for the Dashboard page
+function DashboardSkeleton() {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -24,12 +29,12 @@ function OverviewSkeleton() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card>
           <CardContent className="p-6">
-            <Skeleton className="h-64 w-full" />
+            <Skeleton className="h-80 w-full" />
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-6">
-            <Skeleton className="h-64 w-full" />
+            <Skeleton className="h-80 w-full" />
           </CardContent>
         </Card>
       </div>
@@ -40,8 +45,8 @@ function OverviewSkeleton() {
 export default function HomePage() {
   return (
     <AppLayout>
-      <Suspense fallback={<OverviewSkeleton />}>
-        <Overview />
+      <Suspense fallback={<DashboardSkeleton />}>
+        <Dashboard />
       </Suspense>
     </AppLayout>
   );

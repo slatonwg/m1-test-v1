@@ -6,15 +6,15 @@ m1 is an AI-powered corporate finance OS designed for enterprise treasury teams.
 
 ## Recent Changes (2025-08-09)
 
-**Production-Grade Next.js App Router Migration**:
-- Migrated to Next.js 15.1.3 App Router with server components and edge runtime optimization
-- Implemented global error boundary with comprehensive error handling and user-friendly fallbacks
-- Added Suspense fallbacks and skeleton loading states for improved UX
-- Created command palette (⌘K) with treasury-specific actions: Record Hedge, Upload Debt Schedule, Generate IG Weekly, Open Policy Manager, Open Audit Log
-- Implemented feature flag system gating new pages (Workflows, Repurchase, Research) behind configurable flags
-- Added route segment caching with fine-grained revalidation for financial data
-- Complete monorepo architecture with `apps/web` (Next.js), `packages/schemas`, and `packages/utils`
-- Production security headers, performance optimizations, and SEO metadata
+**Comprehensive Treasury-Aligned Application Build**:
+- Enhanced Cash Management with bank tree (available vs restricted balances), 13-week forecast variance, liquidity ladder, and automated sweeps tracking
+- Comprehensive FX & Rates with exposures by currency/tenor, hedge coverage vs policy targets, scenario analysis (+/-100bp, +/-5% FX), forward curves, and "Propose Hedge" functionality with dry-run capabilities
+- Advanced Debt Capital Markets with maturity wall visualization, covenant monitoring & compliance tracking, revolver utilization analysis, and interest expense forecasts (base/up/down cases)
+- Complete Share Repurchase (10b5-1) module with execution tracking, safe harbor compliance checks, plan inputs management, and real-time alerts
+- Research & Analysis platform with new issue tracker, spreads heatmap by sector/maturity, fund flows analysis, and "Generate IG Weekly" report functionality
+- Production-grade Next.js 15.1.3 App Router with server components, comprehensive error boundaries, and Suspense loading states
+- Treasury-specific command palette (⌘K) with actions: Record Hedge, Upload Debt Schedule, Generate IG Weekly, Open Policy Manager, Open Audit Log
+- Feature flag system for controlled rollouts of Workflows, Repurchase, and Research modules
 
 ## User Preferences
 

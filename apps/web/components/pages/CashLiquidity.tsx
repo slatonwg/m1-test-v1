@@ -20,7 +20,7 @@ export function CashLiquidity() {
   });
 
   const { data: cashForecasts = [], isLoading: forecastsLoading } = useQuery<CashForecast[]>({
-    queryKey: ['/api/cash-forecasts?scenario=Base'],
+    queryKey: ['/api/cash-forecasts'],
   });
 
   const { data: dailyCashFlows = [], isLoading: dailyFlowsLoading } = useQuery<DailyCashFlow[]>({
@@ -97,16 +97,49 @@ export function CashLiquidity() {
     );
   }
 
+  // Mock additional cash data for comprehensive view
+  const bankTree = [
+    { bank: 'JPMorgan Chase', entity: 'US Parent', available: 845000000, restricted: 155000000, sweepTarget: 500000000 },
+    { bank: 'HSBC', entity: 'UK Sub', available: 320000000, restricted: 80000000, sweepTarget: 200000000 },
+    { bank: 'Deutsche Bank', entity: 'EU Sub', available: 180000000, restricted: 20000000, sweepTarget: 150000000 },
+    { bank: 'BNP Paribas', entity: 'EU Sub', available: 95000000, restricted: 5000000, sweepTarget: 75000000 },
+  ];
+
+  const liquidityLadder = [
+    { maturity: 'Overnight', amount: 500000000, facility: 'Money Market', rate: 5.25 },
+    { maturity: '7 Days', amount: 300000000, facility: 'Time Deposit', rate: 5.15 },
+    { maturity: '30 Days', amount: 200000000, facility: 'CD', rate: 5.05 },
+    { maturity: '90 Days', amount: 150000000, facility: 'Commercial Paper', rate: 4.95 },
+    { maturity: '1 Year', amount: 2000000000, facility: 'Revolver', rate: 0.00 },
+  ];
+
+  const thirteenWeekForecast = [
+    { week: 1, actual: 245000000, forecast: 250000000, variance: -5000000 },
+    { week: 2, actual: 180000000, forecast: 175000000, variance: 5000000 },
+    { week: 3, actual: null, forecast: 320000000, variance: null },
+    { week: 4, actual: null, forecast: -85000000, variance: null },
+    { week: 5, actual: null, forecast: 450000000, variance: null },
+  ];
+
   return (
     <div className="space-y-6">
-      <Tabs defaultValue="cash-statement" className="w-full">
-        <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="cash-statement">Cash Flow Statement</TabsTrigger>
-          <TabsTrigger value="positions">Cash Positions</TabsTrigger>
-          <TabsTrigger value="forecasting">Forecasting</TabsTrigger>
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold">Cash Management</h1>
+          <p className="text-muted-foreground">Bank positions, sweeps, forecasts, and liquidity ladder</p>
+        </div>
+      </div>
+
+      <Tabs defaultValue="bank-tree" className="w-full">
+        <TabsList className="grid w-full grid-cols-4">
+          <TabsTrigger value="bank-tree">Bank Tree</TabsTrigger>
+          <TabsTrigger value="forecasting">13-Week Forecast</TabsTrigger>
+          <TabsTrigger value="liquidity">Liquidity Ladder</TabsTrigger>
+          <TabsTrigger value="sweeps">Sweeps & Transfers</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="cash-statement" className="space-y-6">
+        <TabsContent value="bank-tree" className="space-y-6">
           {/* KPI Summary Cards */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <Card>
@@ -161,49 +194,54 @@ export function CashLiquidity() {
             </Card>
           </div>
 
-          {/* Rest of the component implementation... */}
+          {/* Bank Tree with Available vs Restricted */}
           <Card>
             <CardHeader>
-              <CardTitle>Daily Cash Flow Statement</CardTitle>
+              <CardTitle>Bank Account Tree - Available vs Restricted Balances</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="overflow-x-auto">
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="w-64">Cash Flow Item</TableHead>
-                      {sortedDailyCashFlows.slice(0, 7).map((flow) => (
-                        <TableHead key={flow.id} className="text-right min-w-32">
-                          {new Date(flow.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                        </TableHead>
-                      ))}
+                      <TableHead>Bank / Entity</TableHead>
+                      <TableHead className="text-right">Available</TableHead>
+                      <TableHead className="text-right">Restricted</TableHead>
+                      <TableHead className="text-right">Total Balance</TableHead>
+                      <TableHead className="text-right">Sweep Target</TableHead>
+                      <TableHead className="text-right">Excess/(Deficit)</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    <TableRow className="bg-green-50">
-                      <TableCell className="font-semibold text-green-800 pl-0">OPERATING ACTIVITIES</TableCell>
-                      {sortedDailyCashFlows.slice(0, 7).map((flow) => (
-                        <TableCell key={flow.id} className="bg-green-50"></TableCell>
-                      ))}
-                    </TableRow>
-                    
-                    <TableRow>
-                      <TableCell className="pl-4 text-slate-600">Operating Inflows</TableCell>
-                      {sortedDailyCashFlows.slice(0, 7).map((flow) => (
-                        <TableCell key={flow.id} className="text-right font-mono text-green-600">
-                          +{formatCurrency(parseFloat(flow.operatingInflows))}
-                        </TableCell>
-                      ))}
-                    </TableRow>
-                    
-                    <TableRow>
-                      <TableCell className="pl-4 text-slate-600">Operating Outflows</TableCell>
-                      {sortedDailyCashFlows.slice(0, 7).map((flow) => (
-                        <TableCell key={flow.id} className="text-right font-mono text-red-600">
-                          -{formatCurrency(parseFloat(flow.operatingOutflows))}
-                        </TableCell>
-                      ))}
-                    </TableRow>
+                    {bankTree.map((bank, index) => {
+                      const totalBalance = bank.available + bank.restricted;
+                      const excessDeficit = bank.available - bank.sweepTarget;
+                      return (
+                        <TableRow key={index}>
+                          <TableCell>
+                            <div>
+                              <div className="font-medium">{bank.bank}</div>
+                              <div className="text-sm text-slate-500">{bank.entity}</div>
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-right font-mono text-green-600">
+                            {formatCurrency(bank.available, 0)}
+                          </TableCell>
+                          <TableCell className="text-right font-mono text-orange-600">
+                            {formatCurrency(bank.restricted, 0)}
+                          </TableCell>
+                          <TableCell className="text-right font-mono font-semibold">
+                            {formatCurrency(totalBalance, 0)}
+                          </TableCell>
+                          <TableCell className="text-right font-mono text-blue-600">
+                            {formatCurrency(bank.sweepTarget, 0)}
+                          </TableCell>
+                          <TableCell className={`text-right font-mono ${excessDeficit >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                            {excessDeficit >= 0 ? '+' : ''}{formatCurrency(excessDeficit, 0)}
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
                   </TableBody>
                 </Table>
               </div>
@@ -211,51 +249,145 @@ export function CashLiquidity() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="positions" className="space-y-6">
+        <TabsContent value="forecasting" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Bank Accounts by Institution</CardTitle>
+              <CardTitle>13-Week Cash Flow Forecast vs Actual Variance</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead className="bg-slate-50">
-                    <tr>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Bank</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Currency</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Balance</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Type</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="bg-white divide-y divide-slate-200">
-                    {positionsLoading ? (
-                      <tr>
-                        <td colSpan={5} className="px-6 py-4 text-center text-slate-500">Loading...</td>
-                      </tr>
-                    ) : (
-                      cashPositions.map((position: CashPosition) => (
-                        <tr key={position.id}>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900">
-                            {position.bank}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
-                            {position.currency}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-900">
-                            {formatCurrency(parseFloat(position.balance), 0)}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
-                            {position.accountType}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            {getStatusBadge(position.status)}
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Week</TableHead>
+                      <TableHead className="text-right">Forecast</TableHead>
+                      <TableHead className="text-right">Actual</TableHead>
+                      <TableHead className="text-right">Variance</TableHead>
+                      <TableHead className="text-right">Variance %</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {thirteenWeekForecast.map((week) => {
+                      const variancePercent = week.actual && week.variance ? 
+                        (week.variance / week.forecast) * 100 : null;
+                      return (
+                        <TableRow key={week.week}>
+                          <TableCell className="font-medium">Week {week.week}</TableCell>
+                          <TableCell className="text-right font-mono">
+                            {formatCurrency(week.forecast, 0)}
+                          </TableCell>
+                          <TableCell className="text-right font-mono">
+                            {week.actual ? formatCurrency(week.actual, 0) : '-'}
+                          </TableCell>
+                          <TableCell className={`text-right font-mono ${
+                            week.variance === null ? '' :
+                            week.variance >= 0 ? 'text-green-600' : 'text-red-600'
+                          }`}>
+                            {week.variance ? 
+                              (week.variance >= 0 ? '+' : '') + formatCurrency(week.variance, 0) : '-'}
+                          </TableCell>
+                          <TableCell className={`text-right font-mono ${
+                            variancePercent === null ? '' :
+                            variancePercent >= 0 ? 'text-green-600' : 'text-red-600'
+                          }`}>
+                            {variancePercent ? 
+                              (variancePercent >= 0 ? '+' : '') + variancePercent.toFixed(1) + '%' : '-'}
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="liquidity" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Liquidity Ladder - Available Facilities</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Maturity</TableHead>
+                      <TableHead>Facility Type</TableHead>
+                      <TableHead className="text-right">Amount Available</TableHead>
+                      <TableHead className="text-right">Rate</TableHead>
+                      <TableHead className="text-right">Utilization</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {liquidityLadder.map((facility, index) => (
+                      <TableRow key={index}>
+                        <TableCell className="font-medium">{facility.maturity}</TableCell>
+                        <TableCell>{facility.facility}</TableCell>
+                        <TableCell className="text-right font-mono font-semibold">
+                          {formatCurrency(facility.amount, 0)}
+                        </TableCell>
+                        <TableCell className="text-right font-mono">
+                          {facility.rate > 0 ? facility.rate.toFixed(2) + '%' : 'Undrawn'}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <Badge variant={facility.rate === 0 ? 'secondary' : 'default'}>
+                            {facility.rate === 0 ? 'Available' : 'Invested'}
+                          </Badge>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="sweeps" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Cash Sweeps & Transfers</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="p-4 border rounded-lg">
+                    <h4 className="font-medium mb-2">Automatic Sweeps</h4>
+                    <div className="space-y-2 text-sm">
+                      <div className="flex justify-between">
+                        <span>Daily sweep target:</span>
+                        <span className="font-mono">$500M</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Last sweep executed:</span>
+                        <span>Today 6:00 PM EST</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Amount swept:</span>
+                        <span className="font-mono text-green-600">+$127M</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="p-4 border rounded-lg">
+                    <h4 className="font-medium mb-2">Manual Transfers</h4>
+                    <div className="space-y-2 text-sm">
+                      <div className="flex justify-between">
+                        <span>Pending transfers:</span>
+                        <span className="font-mono">2</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Total amount:</span>
+                        <span className="font-mono">$50M</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Settlement date:</span>
+                        <span>Tomorrow</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </CardContent>
           </Card>

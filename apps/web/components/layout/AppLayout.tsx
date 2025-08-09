@@ -43,99 +43,67 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   const navigation: NavItem[] = [
     {
-      title: 'Overview',
+      title: 'Dashboard',
       href: '/',
       icon: BarChart3,
-      description: 'Executive treasury dashboard',
+      description: 'Executive treasury dashboard with key metrics and alerts',
     },
     {
-      title: 'Cash & Liquidity',
+      title: 'Cash',
       href: '/cash',
       icon: DollarSign,
-      description: 'Cash flow monitoring and liquidity management',
+      description: 'Bank positions, sweeps, forecasts, and liquidity ladder',
     },
     {
       title: 'FX & Rates',
       href: '/fx',
       icon: TrendingUp,
-      description: 'Foreign exchange and interest rate management',
+      description: 'Currency exposures, hedge coverage, and rate sensitivity',
     },
     {
-      title: 'Debt Capital Markets',
+      title: 'Debt',
       href: '/debt',
       icon: Landmark,
-      description: 'Debt issuance and capital market activities',
+      description: 'Maturity wall, covenants, and interest expense forecasts',
     },
     {
-      title: 'Investor Relations',
-      href: '/ir',
-      icon: Users,
-      description: 'IR board pack and investor communications',
+      title: 'Repurchase',
+      href: '/repurchase',
+      icon: Target,
+      description: '10b5-1 plan execution and safe harbor compliance',
     },
     {
-      title: 'Risk Controls',
-      href: '/risk',
-      icon: Shield,
-      description: 'Risk management and compliance monitoring',
-    },
-    {
-      title: 'Automations',
-      href: '/automations',
-      icon: Bot,
-      description: 'Workflow automation and process management',
-    },
-    {
-      title: 'Data Connections',
-      href: '/data',
-      icon: Database,
-      description: 'External system integrations and data feeds',
-    },
-    {
-      title: 'Settings',
-      href: '/settings',
-      icon: Settings,
-      description: 'System configuration and preferences',
+      title: 'Research',
+      href: '/research',
+      icon: Search,
+      description: 'Market analysis, new issue tracker, and IG weekly reports',
     },
   ];
 
-  // Add feature-flagged navigation items
-  const featureFlaggedNavigation: NavItem[] = [];
+  // Add feature-flagged and admin navigation items
+  const adminNavigation: NavItem[] = [];
   
   if (workflowsEnabled) {
-    featureFlaggedNavigation.push({
+    adminNavigation.push({
       title: 'Workflows',
       href: '/workflows',
       icon: Workflow,
       badge: 'Beta',
-      description: 'Advanced workflow automation and orchestration',
+      description: 'Approval workflows with two-person rule and audit trail',
     });
   }
 
-  if (repurchaseEnabled) {
-    featureFlaggedNavigation.push({
-      title: 'Share Repurchase',
-      href: '/repurchase',
-      icon: Target,
-      badge: 'Beta',
-      description: 'Share buyback programs and execution',
-    });
-  }
+  adminNavigation.push({
+    title: 'Admin',
+    href: '/admin',
+    icon: Settings,
+    description: 'Roles, permissions, policy manager, and system configuration',
+  });
 
-  if (researchEnabled) {
-    featureFlaggedNavigation.push({
-      title: 'Research',
-      href: '/research',
-      icon: Search,
-      badge: 'Beta',
-      description: 'Market research and analysis tools',
-    });
-  }
-
-  // Insert feature-flagged items before Settings
+  // Combine all navigation sections
   const allNavigation = [
-    ...navigation.slice(0, -1), // All items except Settings
-    ...featureFlaggedNavigation,
-    navigation[navigation.length - 1], // Settings at the end
+    ...navigation,
+    ...adminNavigation,
   ];
 
   const SidebarContent = () => (
