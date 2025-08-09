@@ -68,7 +68,7 @@ export default function CashLiquidity() {
 
   // Format daily cash flows for the FCF statement
   const formatCashFlowData = (flows: DailyCashFlow[]) => {
-    return flows?.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()) || [];
+    return flows?.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()) || [];
   };
 
   const calculateNetCashFlow = (flow: DailyCashFlow) => {
