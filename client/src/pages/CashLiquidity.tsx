@@ -152,7 +152,7 @@ export default function CashLiquidity() {
             <CardContent>
               {dailyFlowsLoading ? (
                 <div className="space-y-3">
-                  {Array.from({ length: 7 }).map((_, i) => (
+                  {Array.from({ length: 10 }).map((_, i) => (
                     <div key={i} className="h-12 bg-slate-100 rounded animate-pulse" />
                   ))}
                 </div>
@@ -161,56 +161,165 @@ export default function CashLiquidity() {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead className="w-32">Date</TableHead>
-                        <TableHead className="text-right">Opening Balance</TableHead>
-                        <TableHead className="text-right text-green-600">Operating Inflows</TableHead>
-                        <TableHead className="text-right text-red-600">Operating Outflows</TableHead>
-                        <TableHead className="text-right text-blue-600">Investing Net</TableHead>
-                        <TableHead className="text-right text-purple-600">Financing Net</TableHead>
-                        <TableHead className="text-right font-semibold">Net Cash Flow</TableHead>
-                        <TableHead className="text-right font-semibold">Ending Balance</TableHead>
+                        <TableHead className="w-48 font-semibold">Cash Flow Category</TableHead>
+                        {sortedDailyCashFlows.map((flow) => (
+                          <TableHead key={flow.id} className="text-right font-semibold min-w-32">
+                            {new Date(flow.date).toLocaleDateString('en-US', { 
+                              month: 'short', 
+                              day: 'numeric',
+                              weekday: 'short'
+                            })}
+                          </TableHead>
+                        ))}
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {sortedDailyCashFlows.map((flow) => {
-                        const netOperating = parseFloat(flow.operatingInflows) - parseFloat(flow.operatingOutflows);
-                        const netInvesting = parseFloat(flow.investingInflows) - parseFloat(flow.investingOutflows);
-                        const netFinancing = parseFloat(flow.financingInflows) - parseFloat(flow.financingOutflows);
-                        const totalNetFlow = netOperating + netInvesting + netFinancing;
-                        
-                        return (
-                          <TableRow key={flow.id} className="hover:bg-slate-50">
-                            <TableCell className="font-medium">
-                              {new Date(flow.date).toLocaleDateString('en-US', { 
-                                month: 'short', 
-                                day: 'numeric',
-                                weekday: 'short'
-                              })}
+                      {/* Opening Balance Row */}
+                      <TableRow className="bg-slate-50">
+                        <TableCell className="font-semibold text-slate-700">Opening Cash Balance</TableCell>
+                        {sortedDailyCashFlows.map((flow) => (
+                          <TableCell key={flow.id} className="text-right font-mono font-semibold">
+                            {formatCurrency(parseFloat(flow.openingBalance))}
+                          </TableCell>
+                        ))}
+                      </TableRow>
+
+                      {/* Operating Activities Section */}
+                      <TableRow className="bg-green-50">
+                        <TableCell className="font-semibold text-green-800 pl-0">OPERATING ACTIVITIES</TableCell>
+                        {sortedDailyCashFlows.map((flow) => (
+                          <TableCell key={flow.id} className="bg-green-50"></TableCell>
+                        ))}
+                      </TableRow>
+                      
+                      <TableRow>
+                        <TableCell className="pl-4 text-slate-600">Operating Inflows</TableCell>
+                        {sortedDailyCashFlows.map((flow) => (
+                          <TableCell key={flow.id} className="text-right font-mono text-green-600">
+                            +{formatCurrency(parseFloat(flow.operatingInflows))}
+                          </TableCell>
+                        ))}
+                      </TableRow>
+                      
+                      <TableRow>
+                        <TableCell className="pl-4 text-slate-600">Operating Outflows</TableCell>
+                        {sortedDailyCashFlows.map((flow) => (
+                          <TableCell key={flow.id} className="text-right font-mono text-red-600">
+                            -{formatCurrency(parseFloat(flow.operatingOutflows))}
+                          </TableCell>
+                        ))}
+                      </TableRow>
+                      
+                      <TableRow className="border-b-2">
+                        <TableCell className="font-semibold text-green-800">Net Operating Cash Flow</TableCell>
+                        {sortedDailyCashFlows.map((flow) => {
+                          const netOperating = parseFloat(flow.operatingInflows) - parseFloat(flow.operatingOutflows);
+                          return (
+                            <TableCell key={flow.id} className={`text-right font-mono font-semibold ${netOperating >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                              {netOperating >= 0 ? '+' : ''}{formatCurrency(netOperating)}
                             </TableCell>
-                            <TableCell className="text-right font-mono">
-                              {formatCurrency(parseFloat(flow.openingBalance))}
+                          );
+                        })}
+                      </TableRow>
+
+                      {/* Investing Activities Section */}
+                      <TableRow className="bg-blue-50">
+                        <TableCell className="font-semibold text-blue-800 pl-0">INVESTING ACTIVITIES</TableCell>
+                        {sortedDailyCashFlows.map((flow) => (
+                          <TableCell key={flow.id} className="bg-blue-50"></TableCell>
+                        ))}
+                      </TableRow>
+                      
+                      <TableRow>
+                        <TableCell className="pl-4 text-slate-600">Investing Inflows</TableCell>
+                        {sortedDailyCashFlows.map((flow) => (
+                          <TableCell key={flow.id} className="text-right font-mono text-blue-600">
+                            {parseFloat(flow.investingInflows) > 0 ? `+${formatCurrency(parseFloat(flow.investingInflows))}` : '-'}
+                          </TableCell>
+                        ))}
+                      </TableRow>
+                      
+                      <TableRow>
+                        <TableCell className="pl-4 text-slate-600">Investing Outflows</TableCell>
+                        {sortedDailyCashFlows.map((flow) => (
+                          <TableCell key={flow.id} className="text-right font-mono text-red-600">
+                            {parseFloat(flow.investingOutflows) > 0 ? `-${formatCurrency(parseFloat(flow.investingOutflows))}` : '-'}
+                          </TableCell>
+                        ))}
+                      </TableRow>
+                      
+                      <TableRow className="border-b-2">
+                        <TableCell className="font-semibold text-blue-800">Net Investing Cash Flow</TableCell>
+                        {sortedDailyCashFlows.map((flow) => {
+                          const netInvesting = parseFloat(flow.investingInflows) - parseFloat(flow.investingOutflows);
+                          return (
+                            <TableCell key={flow.id} className={`text-right font-mono font-semibold ${netInvesting >= 0 ? 'text-blue-600' : 'text-red-600'}`}>
+                              {netInvesting === 0 ? '-' : (netInvesting >= 0 ? '+' : '') + formatCurrency(netInvesting)}
                             </TableCell>
-                            <TableCell className="text-right font-mono text-green-600">
-                              +{formatCurrency(parseFloat(flow.operatingInflows))}
+                          );
+                        })}
+                      </TableRow>
+
+                      {/* Financing Activities Section */}
+                      <TableRow className="bg-purple-50">
+                        <TableCell className="font-semibold text-purple-800 pl-0">FINANCING ACTIVITIES</TableCell>
+                        {sortedDailyCashFlows.map((flow) => (
+                          <TableCell key={flow.id} className="bg-purple-50"></TableCell>
+                        ))}
+                      </TableRow>
+                      
+                      <TableRow>
+                        <TableCell className="pl-4 text-slate-600">Financing Inflows</TableCell>
+                        {sortedDailyCashFlows.map((flow) => (
+                          <TableCell key={flow.id} className="text-right font-mono text-purple-600">
+                            {parseFloat(flow.financingInflows) > 0 ? `+${formatCurrency(parseFloat(flow.financingInflows))}` : '-'}
+                          </TableCell>
+                        ))}
+                      </TableRow>
+                      
+                      <TableRow>
+                        <TableCell className="pl-4 text-slate-600">Financing Outflows</TableCell>
+                        {sortedDailyCashFlows.map((flow) => (
+                          <TableCell key={flow.id} className="text-right font-mono text-red-600">
+                            {parseFloat(flow.financingOutflows) > 0 ? `-${formatCurrency(parseFloat(flow.financingOutflows))}` : '-'}
+                          </TableCell>
+                        ))}
+                      </TableRow>
+                      
+                      <TableRow className="border-b-2">
+                        <TableCell className="font-semibold text-purple-800">Net Financing Cash Flow</TableCell>
+                        {sortedDailyCashFlows.map((flow) => {
+                          const netFinancing = parseFloat(flow.financingInflows) - parseFloat(flow.financingOutflows);
+                          return (
+                            <TableCell key={flow.id} className={`text-right font-mono font-semibold ${netFinancing >= 0 ? 'text-purple-600' : 'text-red-600'}`}>
+                              {netFinancing === 0 ? '-' : (netFinancing >= 0 ? '+' : '') + formatCurrency(netFinancing)}
                             </TableCell>
-                            <TableCell className="text-right font-mono text-red-600">
-                              -{formatCurrency(parseFloat(flow.operatingOutflows))}
-                            </TableCell>
-                            <TableCell className={`text-right font-mono ${netInvesting >= 0 ? 'text-blue-600' : 'text-red-600'}`}>
-                              {netInvesting >= 0 ? '+' : ''}{formatCurrency(netInvesting)}
-                            </TableCell>
-                            <TableCell className={`text-right font-mono ${netFinancing >= 0 ? 'text-purple-600' : 'text-red-600'}`}>
-                              {netFinancing >= 0 ? '+' : ''}{formatCurrency(netFinancing)}
-                            </TableCell>
-                            <TableCell className={`text-right font-mono font-semibold ${totalNetFlow >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                          );
+                        })}
+                      </TableRow>
+
+                      {/* Total Net Cash Flow */}
+                      <TableRow className="bg-slate-100 border-t-2">
+                        <TableCell className="font-bold text-slate-900">NET CASH FLOW</TableCell>
+                        {sortedDailyCashFlows.map((flow) => {
+                          const totalNetFlow = calculateNetCashFlow(flow);
+                          return (
+                            <TableCell key={flow.id} className={`text-right font-mono font-bold ${totalNetFlow >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                               {totalNetFlow >= 0 ? '+' : ''}{formatCurrency(totalNetFlow)}
                             </TableCell>
-                            <TableCell className="text-right font-mono font-semibold">
-                              {formatCurrency(parseFloat(flow.endingBalance))}
-                            </TableCell>
-                          </TableRow>
-                        );
-                      })}
+                          );
+                        })}
+                      </TableRow>
+
+                      {/* Ending Balance Row */}
+                      <TableRow className="bg-slate-50 border-t">
+                        <TableCell className="font-bold text-slate-900">Ending Cash Balance</TableCell>
+                        {sortedDailyCashFlows.map((flow) => (
+                          <TableCell key={flow.id} className="text-right font-mono font-bold">
+                            {formatCurrency(parseFloat(flow.endingBalance))}
+                          </TableCell>
+                        ))}
+                      </TableRow>
                     </TableBody>
                   </Table>
                 </div>
