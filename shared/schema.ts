@@ -1,0 +1,178 @@
+import { sql } from "drizzle-orm";
+import { pgTable, text, varchar, decimal, timestamp, integer, boolean, jsonb } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod";
+
+export const users = pgTable("users", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  username: text("username").notNull().unique(),
+  password: text("password").notNull(),
+});
+
+export const cashPositions = pgTable("cash_positions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  bank: text("bank").notNull(),
+  currency: text("currency").notNull(),
+  balance: decimal("balance", { precision: 15, scale: 2 }).notNull(),
+  accountType: text("account_type").notNull(),
+  status: text("status").notNull(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const debtInstruments = pgTable("debt_instruments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  isin: text("isin").notNull(),
+  currency: text("currency").notNull(),
+  coupon: decimal("coupon", { precision: 5, scale: 3 }).notNull(),
+  maturityDate: timestamp("maturity_date").notNull(),
+  principalAmount: decimal("principal_amount", { precision: 15, scale: 2 }).notNull(),
+  issuerEntity: text("issuer_entity").notNull(),
+  instrumentType: text("instrument_type").notNull(),
+});
+
+export const fxRates = pgTable("fx_rates", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  currencyPair: text("currency_pair").notNull(),
+  spotRate: decimal("spot_rate", { precision: 10, scale: 6 }).notNull(),
+  change: decimal("change", { precision: 8, scale: 6 }).notNull(),
+  changePercent: decimal("change_percent", { precision: 5, scale: 2 }).notNull(),
+  tenor: text("tenor"),
+  forwardRate: decimal("forward_rate", { precision: 10, scale: 6 }),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const shareRepurchase = pgTable("share_repurchase", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  totalAuthorization: decimal("total_authorization", { precision: 15, scale: 2 }).notNull(),
+  completedAmount: decimal("completed_amount", { precision: 15, scale: 2 }).notNull(),
+  remainingAmount: decimal("remaining_amount", { precision: 15, scale: 2 }).notNull(),
+  monthlyExecution: decimal("monthly_execution", { precision: 15, scale: 2 }).notNull(),
+  targetCompletionDate: timestamp("target_completion_date").notNull(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const marketData = pgTable("market_data", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  dataType: text("data_type").notNull(),
+  ticker: text("ticker"),
+  value: decimal("value", { precision: 15, scale: 6 }).notNull(),
+  currency: text("currency"),
+  description: text("description"),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const riskControls = pgTable("risk_controls", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  controlName: text("control_name").notNull(),
+  status: text("status").notNull(),
+  category: text("category").notNull(),
+  lastReview: timestamp("last_review"),
+  nextReview: timestamp("next_review"),
+  responsible: text("responsible"),
+});
+
+export const automationWorkflows = pgTable("automation_workflows", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  description: text("description"),
+  isEnabled: boolean("is_enabled").notNull().default(false),
+  frequency: text("frequency"),
+  lastRun: timestamp("last_run"),
+  nextRun: timestamp("next_run"),
+});
+
+export const dataConnections = pgTable("data_connections", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  type: text("type").notNull(),
+  status: text("status").notNull(),
+  description: text("description"),
+  lastSync: timestamp("last_sync"),
+  schema: jsonb("schema"),
+});
+
+export const cashForecasts = pgTable("cash_forecasts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  week: integer("week").notNull(),
+  forecastDate: timestamp("forecast_date").notNull(),
+  projectedCash: decimal("projected_cash", { precision: 15, scale: 2 }).notNull(),
+  scenario: text("scenario").notNull(),
+  confidence: decimal("confidence", { precision: 3, scale: 2 }),
+});
+
+// Insert schemas
+export const insertCashPositionSchema = createInsertSchema(cashPositions).omit({
+  id: true,
+  updatedAt: true,
+});
+
+export const insertDebtInstrumentSchema = createInsertSchema(debtInstruments).omit({
+  id: true,
+});
+
+export const insertFxRateSchema = createInsertSchema(fxRates).omit({
+  id: true,
+  updatedAt: true,
+});
+
+export const insertShareRepurchaseSchema = createInsertSchema(shareRepurchase).omit({
+  id: true,
+  updatedAt: true,
+});
+
+export const insertMarketDataSchema = createInsertSchema(marketData).omit({
+  id: true,
+  updatedAt: true,
+});
+
+export const insertRiskControlSchema = createInsertSchema(riskControls).omit({
+  id: true,
+});
+
+export const insertAutomationWorkflowSchema = createInsertSchema(automationWorkflows).omit({
+  id: true,
+});
+
+export const insertDataConnectionSchema = createInsertSchema(dataConnections).omit({
+  id: true,
+});
+
+export const insertCashForecastSchema = createInsertSchema(cashForecasts).omit({
+  id: true,
+});
+
+// Types
+export type CashPosition = typeof cashPositions.$inferSelect;
+export type InsertCashPosition = z.infer<typeof insertCashPositionSchema>;
+
+export type DebtInstrument = typeof debtInstruments.$inferSelect;
+export type InsertDebtInstrument = z.infer<typeof insertDebtInstrumentSchema>;
+
+export type FxRate = typeof fxRates.$inferSelect;
+export type InsertFxRate = z.infer<typeof insertFxRateSchema>;
+
+export type ShareRepurchase = typeof shareRepurchase.$inferSelect;
+export type InsertShareRepurchase = z.infer<typeof insertShareRepurchaseSchema>;
+
+export type MarketData = typeof marketData.$inferSelect;
+export type InsertMarketData = z.infer<typeof insertMarketDataSchema>;
+
+export type RiskControl = typeof riskControls.$inferSelect;
+export type InsertRiskControl = z.infer<typeof insertRiskControlSchema>;
+
+export type AutomationWorkflow = typeof automationWorkflows.$inferSelect;
+export type InsertAutomationWorkflow = z.infer<typeof insertAutomationWorkflowSchema>;
+
+export type DataConnection = typeof dataConnections.$inferSelect;
+export type InsertDataConnection = z.infer<typeof insertDataConnectionSchema>;
+
+export type CashForecast = typeof cashForecasts.$inferSelect;
+export type InsertCashForecast = z.infer<typeof insertCashForecastSchema>;
+
+export const insertUserSchema = createInsertSchema(users).pick({
+  username: true,
+  password: true,
+});
+
+export type InsertUser = z.infer<typeof insertUserSchema>;
+export type User = typeof users.$inferSelect;
