@@ -2,17 +2,19 @@
 
 ## Overview
 
-m1 is an AI-powered corporate finance OS designed for enterprise treasury teams. The application unifies treasury management, FX & rates, debt markets, share repurchase programs, investor relations, risk controls, and workflow automation into a single platform. Built as a clickable prototype to demonstrate core functionality for treasurers, CFOs, and cash managers at large public companies.
+m1 is an AI-powered corporate finance OS designed for enterprise treasury teams. The application unifies treasury management, FX & rates, debt markets, share repurchase programs, investor relations, risk controls, and workflow automation into a single platform. Built as a production-grade Bloomberg Terminal-like interface for treasurers, CFOs, and cash managers at large public companies.
 
 ## Recent Changes (2025-08-09)
 
-**Monorepo-lite Architecture Implementation**:
-- Refactored to monorepo structure with `apps/web` (Next.js App Router) and shared packages
-- Created `packages/schemas` with Zod models for all domain objects
-- Created `packages/utils` with formatters, currency utilities, and date helpers
-- Replaced all `any` types with Zod-inferred types for complete type safety
-- Implemented Next.js API routes with proper request/response validation
-- All API handlers validate inputs/outputs against Zod schemas and return 400 on invalid payloads
+**Production-Grade Next.js App Router Migration**:
+- Migrated to Next.js 15.1.3 App Router with server components and edge runtime optimization
+- Implemented global error boundary with comprehensive error handling and user-friendly fallbacks
+- Added Suspense fallbacks and skeleton loading states for improved UX
+- Created command palette (⌘K) with treasury-specific actions: Record Hedge, Upload Debt Schedule, Generate IG Weekly, Open Policy Manager, Open Audit Log
+- Implemented feature flag system gating new pages (Workflows, Repurchase, Research) behind configurable flags
+- Added route segment caching with fine-grained revalidation for financial data
+- Complete monorepo architecture with `apps/web` (Next.js), `packages/schemas`, and `packages/utils`
+- Production security headers, performance optimizations, and SEO metadata
 
 ## User Preferences
 
@@ -21,19 +23,22 @@ Preferred communication style: Simple, everyday language.
 ## System Architecture
 
 ### Frontend Architecture
-- **Framework**: React with TypeScript using Vite as the build tool
-- **Routing**: Wouter for lightweight client-side routing
+- **Framework**: Next.js 15.1.3 with App Router, server components, and edge runtime
+- **Performance**: Route segment caching, fine-grained revalidation, and production optimizations
 - **UI Components**: shadcn/ui component library with Radix UI primitives
-- **Styling**: Tailwind CSS with CSS variables for theming
+- **Styling**: Tailwind CSS with CSS variables and dark mode support
 - **Charts**: Recharts for financial data visualization
-- **State Management**: React Query for server state and local React state for UI state
-- **Form Handling**: React Hook Form with Zod validation
+- **State Management**: TanStack React Query v5 for server state with devtools
+- **Error Handling**: Global error boundary with comprehensive fallback UIs
+- **Loading States**: Suspense boundaries with skeleton loading animations
+- **Command Interface**: Command palette (⌘K) with treasury-specific actions
+- **Feature Flags**: Environment-driven feature toggles for controlled rollouts
 
-### Backend Architecture
-- **Server**: Express.js with TypeScript
+### Backend Architecture  
+- **Server**: Express.js with TypeScript (API routes through Next.js proxy)
 - **API Design**: RESTful endpoints organized by functional modules
-- **Data Validation**: Zod schemas for request/response validation
-- **Development**: Hot module replacement via Vite in development mode
+- **Data Validation**: TypeScript interfaces with runtime validation
+- **Edge Runtime**: Optimized for read-only financial data routes
 
 ### Data Storage Solutions
 - **Database**: PostgreSQL configured via Drizzle ORM
@@ -47,10 +52,14 @@ Preferred communication style: Simple, everyday language.
 - **Security**: Password hashing and session-based authentication
 
 ### Application Structure
-- **Modular Pages**: Separate page components for each financial module (Cash, FX, Debt, etc.)
-- **Layout System**: Consistent header/sidebar layout with responsive design
-- **AI Copilot**: Persistent drawer interface for AI-powered assistance
-- **Data Mocking**: Local mock data for demonstration purposes
+- **App Router Pages**: Server-rendered pages with edge runtime optimization (/cash, /fx, /debt, etc.)
+- **Layout System**: Consistent sidebar navigation with responsive design and mobile sheets
+- **AI Copilot**: Feature-flagged drawer interface for AI-powered treasury assistance
+- **Command Palette**: Global ⌘K interface with corporate finance actions and navigation
+- **Feature Flags**: Runtime-configurable features for Workflows, Repurchase, and Research modules
+- **Error Boundaries**: Page-level and global error handling with recovery options
+- **Loading States**: Comprehensive skeleton UIs and Suspense fallbacks
+- **SEO Optimization**: Metadata, Open Graph tags, and production security headers
 
 ### Key Design Patterns
 - **Component Composition**: Reusable UI components with consistent props interface
@@ -76,14 +85,16 @@ Preferred communication style: Simple, everyday language.
 - **Chart Types**: Line charts, bar charts, and area charts for different metrics
 
 ### Development Tools
-- **Vite**: Fast build tool with HMR for development
-- **TypeScript**: Type safety across client and server
-- **ESBuild**: Fast bundling for production builds
+- **Next.js**: Production-grade React framework with App Router and edge runtime
+- **TypeScript**: Strict type safety across monorepo packages
+- **TanStack Query**: Advanced server state management with devtools
+- **Tailwind CSS**: Utility-first styling with design system variables
 
 ### Runtime Environment
-- **Node.js**: Server runtime with ES modules support
-- **Express Middleware**: JSON parsing, CORS, and session management
-- **Development**: Replit-specific plugins for cloud development environment
+- **Next.js Runtime**: Edge runtime for read-only routes, Node.js for API routes
+- **Monorepo Packages**: Shared schemas and utilities across applications
+- **Feature Flags**: Environment-driven configuration for controlled feature rollouts
+- **Production Optimizations**: Security headers, compression, and asset optimization
 
 ### Third-Party Integrations (Mocked)
 - **Market Data Feeds**: Simulated Bloomberg-style data connections
