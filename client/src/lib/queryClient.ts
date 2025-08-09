@@ -16,20 +16,16 @@ export const queryClient = new QueryClient({
 });
 
 export async function apiRequest(
-  method: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH',
   url: string,
-  data?: unknown
+  options?: RequestInit
 ): Promise<Response> {
   const config: RequestInit = {
-    method,
+    method: 'GET',
     headers: {
       'Content-Type': 'application/json',
     },
+    ...options,
   };
-
-  if (data) {
-    config.body = JSON.stringify(data);
-  }
 
   const response = await fetch(url, config);
   

@@ -1,4 +1,5 @@
 import { initializeWarehouse, warehouse } from './database';
+import { seedPolicies } from './seed-policies';
 
 export async function seedTreasuryData(): Promise<void> {
   console.log('🌱 Seeding comprehensive treasury data...');
@@ -14,6 +15,7 @@ export async function seedTreasuryData(): Promise<void> {
     await seedCounterparties();
     await seedCreditFacilities();
     await seedTreasuryPolicies();
+    await seedPolicies();
     await seedBusinessCalendars();
     await seedInterestRateCurves();
     await seedFXForwardPoints();

@@ -143,6 +143,78 @@ app.use((req, res, next) => {
     }
   });
 
+  // Policy management endpoints
+  app.get('/api/policies', async (req, res) => {
+    try {
+      const { policyEngine } = await import('./policy-engine');
+      const policies = await policyEngine.getAllActivePolicies();
+      res.json(policies);
+    } catch (error) {
+      log(`❌ Failed to fetch policies: ${(error as Error).message}`);
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+
+  app.post('/api/policies', async (req, res) => {
+    try {
+      const { policyEngine } = await import('./policy-engine');
+      const policy = await policyEngine.createPolicy(req.body);
+      res.status(201).json(policy);
+    } catch (error) {
+      log(`❌ Failed to create policy: ${(error as Error).message}`);
+      res.status(400).json({ error: (error as Error).message });
+    }
+  });
+
+  app.get('/api/policies/:id', async (req, res) => {
+    try {
+      const { policyEngine } = await import('./policy-engine');
+      const policy = await policyEngine.getPolicyById(req.params.id);
+      if (!policy) {
+        return res.status(404).json({ error: 'Policy not found' });
+      }
+      res.json(policy);
+    } catch (error) {
+      log(`❌ Failed to fetch policy: ${(error as Error).message}`);
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+
+  // Compliance Sentinel endpoint
+  app.post('/api/compliance/status', async (req, res) => {
+    try {
+      const { policyEngine } = await import('./policy-engine');
+      const { pageContext, userAction } = req.body;
+      
+      if (!pageContext) {
+        return res.status(400).json({ error: 'pageContext is required' });
+      }
+
+      const complianceStatus = await policyEngine.runComplianceCheck(pageContext, userAction);
+      res.json(complianceStatus);
+    } catch (error) {
+      log(`❌ Failed to run compliance check: ${(error as Error).message}`);
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+
+  // Real-time compliance check for specific pages
+  app.post('/api/compliance/check/:page', async (req, res) => {
+    try {
+      const { policyEngine } = await import('./policy-engine');
+      const { page } = req.params;
+      const { userAction, additionalContext } = req.body;
+      
+      const pageContext = `${page}${additionalContext ? `-${additionalContext}` : ''}`;
+      const complianceStatus = await policyEngine.runComplianceCheck(pageContext, userAction);
+      
+      res.json(complianceStatus);
+    } catch (error) {
+      log(`❌ Failed to run page compliance check: ${(error as Error).message}`);
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+
   const server = await registerRoutes(app);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {

@@ -10,6 +10,7 @@ import {
   Shield, 
   Zap, 
   Database, 
+  FileCheck,
   Settings,
   MessageCircle
 } from "lucide-react";
@@ -28,6 +29,7 @@ const navigationItems = [
   { path: "/risk", label: "Risk & Controls", icon: Shield },
   { path: "/automations", label: "Automations", icon: Zap },
   { path: "/data", label: "Data & Connections", icon: Database },
+  { path: "/policies", label: "Policy Manager", icon: FileCheck },
   { path: "/settings", label: "Settings", icon: Settings },
 ];
 

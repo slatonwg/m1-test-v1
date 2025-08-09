@@ -14,6 +14,7 @@ import IRBoardPack from "@/pages/IRBoardPack";
 import RiskControls from "@/pages/RiskControls";
 import Automations from "@/pages/Automations";
 import DataConnections from "@/pages/DataConnections";
+import PolicyManager from "@/pages/PolicyManager";
 import Settings from "@/pages/Settings";
 
 function Router() {
@@ -29,6 +30,7 @@ function Router() {
         <Route path="/risk" component={RiskControls} />
         <Route path="/automations" component={Automations} />
         <Route path="/data" component={DataConnections} />
+        <Route path="/policies" component={PolicyManager} />
         <Route path="/settings" component={Settings} />
         <Route component={NotFound} />
       </Switch>
