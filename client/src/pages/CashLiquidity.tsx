@@ -57,6 +57,22 @@ export default function CashLiquidity() {
     return `$${amount.toFixed(0)}`;
   };
 
+  // Compact formatting for KPI tiles
+  const formatCurrencyCompact = (amount: number): string => {
+    const absAmount = Math.abs(amount);
+    const sign = amount < 0 ? '-' : '';
+    
+    if (absAmount >= 1e9) {
+      return `${sign}$${(absAmount / 1e9).toFixed(1)}B`;
+    } else if (absAmount >= 1e6) {
+      return `${sign}$${(absAmount / 1e6).toFixed(0)}M`;
+    } else if (absAmount >= 1e3) {
+      return `${sign}$${(absAmount / 1e3).toFixed(0)}K`;
+    } else {
+      return `${sign}$${absAmount.toFixed(0)}`;
+    }
+  };
+
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'Active':
@@ -98,7 +114,7 @@ export default function CashLiquidity() {
                   <DollarSign className="h-4 w-4 text-green-600" />
                   <div className="text-sm font-medium text-slate-600">Total Cash</div>
                 </div>
-                <div className="text-2xl font-bold">{formatCurrency(totalCash)}</div>
+                <div className="text-2xl font-bold">{formatCurrencyCompact(totalCash)}</div>
                 <div className="text-xs text-slate-500">Across all accounts</div>
               </CardContent>
             </Card>
@@ -110,7 +126,7 @@ export default function CashLiquidity() {
                   <div className="text-sm font-medium text-slate-600">Today's Net Flow</div>
                 </div>
                 <div className="text-2xl font-bold text-green-600">
-                  {sortedDailyCashFlows[0] ? formatCurrency(calculateNetCashFlow(sortedDailyCashFlows[0])) : '$0'}
+                  {sortedDailyCashFlows[0] ? formatCurrencyCompact(calculateNetCashFlow(sortedDailyCashFlows[0])) : '$0'}
                 </div>
                 <div className="text-xs text-slate-500">Operating + Investing + Financing</div>
               </CardContent>
@@ -124,7 +140,7 @@ export default function CashLiquidity() {
                 </div>
                 <div className="text-2xl font-bold">
                   {sortedDailyCashFlows.length > 0 
-                    ? formatCurrency(sortedDailyCashFlows.reduce((sum, flow) => sum + calculateNetCashFlow(flow), 0) / sortedDailyCashFlows.length)
+                    ? formatCurrencyCompact(sortedDailyCashFlows.reduce((sum, flow) => sum + calculateNetCashFlow(flow), 0) / sortedDailyCashFlows.length)
                     : '$0'
                   }
                 </div>
@@ -138,7 +154,7 @@ export default function CashLiquidity() {
                   <TrendingDown className="h-4 w-4 text-orange-600" />
                   <div className="text-sm font-medium text-slate-600">Available Liquidity</div>
                 </div>
-                <div className="text-2xl font-bold">{formatCurrency(availableCapacity)}</div>
+                <div className="text-2xl font-bold">{formatCurrencyCompact(availableCapacity)}</div>
                 <div className="text-xs text-slate-500">After minimum cash target</div>
               </CardContent>
             </Card>
