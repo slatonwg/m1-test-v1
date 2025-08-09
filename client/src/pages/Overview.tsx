@@ -2,8 +2,6 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { DataEmptyState, LoadingEmptyState, ErrorEmptyState } from "@/components/ui/empty-state";
-import { SuccessStatus, WarningStatus, InfoStatus } from "@/components/ui/status-indicator";
-import DemoControls from "@/components/demo/DemoControls";
 import { 
   DollarSign, 
   Waves, 
@@ -13,10 +11,7 @@ import {
   Shield,
   Grid3X3,
   MessageCircle,
-  TrendingUp,
-  AlertTriangle,
-  CheckCircle,
-  Info
+  TrendingUp
 } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, Legend } from "recharts";
 
@@ -71,25 +66,7 @@ export default function Overview() {
         </p>
       </header>
 
-      {/* Demo Controls */}
-      <DemoControls />
-      
       <main id="main-content">
-        {/* Status Banner */}
-        <div className="mb-6 p-4 bg-muted/30 rounded-lg border border-border">
-          <div className="flex items-center gap-4">
-            <InfoStatus icon={Info}>
-              Demo Environment
-            </InfoStatus>
-            <SuccessStatus icon={CheckCircle}>
-              All Systems Operational
-            </SuccessStatus>
-            <WarningStatus icon={AlertTriangle}>
-              Mock Data in Use
-            </WarningStatus>
-          </div>
-        </div>
-
         {/* KPI Cards */}
         <section aria-labelledby="kpi-section">
           <h2 id="kpi-section" className="sr-only">Key Performance Indicators</h2>

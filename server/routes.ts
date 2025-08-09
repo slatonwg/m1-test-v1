@@ -312,46 +312,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Demo seeding and reset endpoints
-  app.post('/api/demo/reset', async (req, res) => {
-    try {
-      const { demoSeeder } = await import('./demo-seed');
-      const result = await demoSeeder.resetAndSeedDemo();
-      res.json(result);
-    } catch (error) {
-      res.status(500).json({ 
-        success: false,
-        error: 'Failed to reset demo environment',
-        details: error instanceof Error ? error.message : 'Unknown error'
-      });
-    }
-  });
 
-  app.post('/api/demo/quick-seed', async (req, res) => {
-    try {
-      const { demoSeeder } = await import('./demo-seed');
-      const result = await demoSeeder.quickSeed();
-      res.json(result);
-    } catch (error) {
-      res.status(500).json({ 
-        success: false,
-        error: 'Failed to quick seed demo data'
-      });
-    }
-  });
-
-  app.get('/api/demo/status', async (req, res) => {
-    try {
-      const { demoSeeder } = await import('./demo-seed');
-      const status = await demoSeeder.getSeederStatus();
-      res.json(status);
-    } catch (error) {
-      res.status(500).json({ 
-        status: 'error',
-        error: 'Failed to get demo status'
-      });
-    }
-  });
 
   const httpServer = createServer(app);
   return httpServer;
