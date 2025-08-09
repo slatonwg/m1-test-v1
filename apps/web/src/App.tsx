@@ -1,20 +1,21 @@
 import { Switch, Route } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { Toaster } from "@/components/ui/toaster";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import NotFound from "@/pages/not-found";
-import AppLayout from "@/components/layout/AppLayout";
-import Overview from "@/pages/Overview";
-import CashLiquidity from "@/pages/CashLiquidity";
-import FXRates from "@/pages/FXRates";
-import DebtCapitalMarkets from "@/pages/DebtCapitalMarkets";
-import ShareRepurchase from "@/pages/ShareRepurchase";
-import IRBoardPack from "@/pages/IRBoardPack";
-import RiskControls from "@/pages/RiskControls";
-import Automations from "@/pages/Automations";
-import DataConnections from "@/pages/DataConnections";
-import Settings from "@/pages/Settings";
+import { Toaster } from "./components/ui/toaster";
+import { TooltipProvider } from "./components/ui/tooltip";
+import NotFound from "./pages/not-found";
+import AppLayout from "./components/layout/AppLayout";
+import Overview from "./pages/Overview";
+import CashLiquidity from "./pages/CashLiquidity";
+import FXRates from "./pages/FXRates";
+import DebtCapitalMarkets from "./pages/DebtCapitalMarkets";
+import ShareRepurchase from "./pages/ShareRepurchase";
+import IRBoardPack from "./pages/IRBoardPack";
+import RiskControls from "./pages/RiskControls";
+import Automations from "./pages/Automations";
+import DataConnections from "./pages/DataConnections";
+import DataLineage from "./components/pages/DataLineage";
+import Settings from "./pages/Settings";
 
 function Router() {
   return (
@@ -29,6 +30,7 @@ function Router() {
         <Route path="/risk" component={RiskControls} />
         <Route path="/automations" component={Automations} />
         <Route path="/data" component={DataConnections} />
+        <Route path="/lineage" component={DataLineage} />
         <Route path="/settings" component={Settings} />
         <Route component={NotFound} />
       </Switch>

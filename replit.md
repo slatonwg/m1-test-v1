@@ -6,15 +6,16 @@ m1 is an AI-powered corporate finance OS designed for enterprise treasury teams.
 
 ## Recent Changes (2025-08-09)
 
-**Comprehensive Treasury-Aligned Application Build**:
-- Enhanced Cash Management with bank tree (available vs restricted balances), 13-week forecast variance, liquidity ladder, and automated sweeps tracking
-- Comprehensive FX & Rates with exposures by currency/tenor, hedge coverage vs policy targets, scenario analysis (+/-100bp, +/-5% FX), forward curves, and "Propose Hedge" functionality with dry-run capabilities
-- Advanced Debt Capital Markets with maturity wall visualization, covenant monitoring & compliance tracking, revolver utilization analysis, and interest expense forecasts (base/up/down cases)
-- Complete Share Repurchase (10b5-1) module with execution tracking, safe harbor compliance checks, plan inputs management, and real-time alerts
-- Research & Analysis platform with new issue tracker, spreads heatmap by sector/maturity, fund flows analysis, and "Generate IG Weekly" report functionality
-- Production-grade Next.js 15.1.3 App Router with server components, comprehensive error boundaries, and Suspense loading states
-- Treasury-specific command palette (⌘K) with actions: Record Hedge, Upload Debt Schedule, Generate IG Weekly, Open Policy Manager, Open Audit Log
-- Feature flag system for controlled rollouts of Workflows, Repurchase, and Research modules
+**Comprehensive Data Model & Warehouse Implementation**:
+- **Enhanced Data Schema**: Complete Drizzle ORM schema with 12+ entities including Counterparties, Accounts, CashPositions, Forecasts, Trades, Bonds, Facilities, Policies, and BusinessCalendars
+- **Lineage Tracking**: All tables include comprehensive data governance fields (source_system, ingest_time, transform_version, policy_tag) for complete auditability
+- **DuckDB Warehouse**: Local data warehouse with proper database initialization, connection management, and performance optimization
+- **DBT-Style Transforms**: Staging (stg_cash_positions, stg_fx_exposures) and mart layers (cash_summary, fx_risk_summary, maturity_wall) with business logic
+- **Realistic Demo Data**: 13-week cash forecasts, FX exposures with forward curves, debt schedules with CUSIP/ISIN, covenant compliance tracking, and business calendars
+- **Treasury Utilities**: Currency conversions, day count conventions (ACT/360, 30/360), business day calendars (NYSE/TARGET2/London), financial calculations (PV, FV, DV01)
+- **Data Quality Framework**: Automated quality checks with balance reconciliation, data completeness validation, and covenant integrity monitoring
+- **Data Lineage UI**: Complete frontend component for monitoring data sources, transformations, quality metrics, and governance compliance
+- **API Integration**: Warehouse endpoints for cash summary, FX risk, maturity wall, covenant status, and lineage tracking with proper error handling
 
 ## User Preferences
 

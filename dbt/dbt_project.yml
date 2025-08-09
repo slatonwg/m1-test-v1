@@ -1,0 +1,44 @@
+name: 'treasury_analytics'
+version: '1.0.0'
+config-version: 2
+
+# This setting configures which "profile" dbt uses for this project.
+profile: 'treasury_analytics'
+
+# These configurations specify where dbt should look for different types of files.
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+# Configuring models
+models:
+  treasury_analytics:
+    staging:
+      +materialized: view
+      +schema: staging
+    marts:
+      +materialized: table
+      +schema: marts
+
+vars:
+  # Treasury-specific variables
+  hedge_coverage_threshold: 75
+  min_credit_rating: 'BBB+'
+  max_counterparty_exposure: 2000000000
+  
+# Data governance settings
+on-run-start:
+  - "CREATE SCHEMA IF NOT EXISTS raw"
+  - "CREATE SCHEMA IF NOT EXISTS staging" 
+  - "CREATE SCHEMA IF NOT EXISTS marts"
+
+on-run-end:
+  - "INSERT INTO meta.dbt_run_log (run_id, model_name, status, execution_time) VALUES ('{{ invocation_id }}', '{{ this }}', '{{ this.status }}', {{ duration }})"
